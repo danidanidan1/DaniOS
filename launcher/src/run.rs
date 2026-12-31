@@ -699,7 +699,9 @@ mod tests {
     }
 
     fn ps(code: &str) -> String {
-        let o = Command::new(powershell()).args(["-NoProfile", "-NonInteractive", "-Command", code]).output().unwrap();
+        let o = Command::new(powershell())
+            // started from PowerShell 7 (as on GitHub), 5.1 would look for its commands in the modules of 7
+            .env_remove("PSModulePath").args(["-NoProfile", "-NonInteractive", "-Command", code]).output().unwrap();
         String::from_utf8_lossy(&o.stdout).trim().to_string()
     }
 
