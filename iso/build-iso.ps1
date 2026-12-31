@@ -91,7 +91,7 @@ if ($WhatIf) {
 if (-not $hasOptimizer) { Stop-Bad 'optimizer\DaniOS.ps1 is missing. Use a complete copy of DaniOS.' 1 }
 Import-Module Dism
 
-$work = Join-Path $WorkDir ('danios-iso-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+$work = Join-Path $WorkDir ('danios-iso-' + [guid]::NewGuid().ToString('N'))
 $media = Join-Path $work 'media'
 $mount = Join-Path $work 'mount'
 $partial = "$Out.partial.iso"
@@ -136,7 +136,9 @@ try {
     Write-Host "Edition: $($info.ImageName), build $($info.Version)"
     Write-Host 'The checks above are not proof that the ISO is original; get it from microsoft.com.'
 
-    New-Item -ItemType Directory -Force $media, $mount | Out-Null
+    # administrators only, so that no other program can change the files while the ISO is made
+    New-SecureDir $work -AdminsOnly
+    New-Item -ItemType Directory $media, $mount | Out-Null
     Write-Host 'Copying the ISO files ...'
     & robocopy.exe $root $media /E /XF install.wim install.esd /R:1 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
     if ($LASTEXITCODE -ge 8) { throw "Copy failed (robocopy code $LASTEXITCODE)." }

@@ -28,7 +28,7 @@ fn first() -> Vec<String> { crate::look::words("first", "") }
 pub fn nice(p: &Path) -> String { let s = if p.is_dir() { p.file_name() } else { p.file_stem() }.unwrap_or_default().to_string_lossy().to_string(); let s = s.replace("Personal - ", "").replace(" - Studio Project", "").replace(" Games Launcher", " Games").replace("Porneste ", "").replace(" media player", "").replace(" (Consumer Drones Series)", "").replace(" Software", "").replace("CPUID ", ""); if s.chars().filter(|c| c.is_alphabetic()).all(|c| c.is_uppercase()) && s.len() > 5 { s.split(' ').map(|w| { let mut c = w.chars(); c.next().map(|f| f.to_string() + &c.as_str().to_lowercase()).unwrap_or_default() }).collect::<Vec<_>>().join(" ") } else { s } }
 
 /// Internet shortcuts (Fortnite) name their picture inside the file, and Windows hands out a white page for them: go to the program itself.
-pub fn source(p: &Path) -> PathBuf { if p.extension().map(|e| e.eq_ignore_ascii_case("url")).unwrap_or(false) { if let Ok(b) = std::fs::read(p) { if let Some(f) = String::from_utf8_lossy(&b).lines().find_map(|l| l.strip_prefix("IconFile=").map(|f| PathBuf::from(f.trim()))) { if f.exists() { return f; } } } } p.to_path_buf() }
+pub fn source(p: &Path) -> PathBuf { if p.extension().map(|e| e.eq_ignore_ascii_case("url")).unwrap_or(false) { if let Ok(b) = std::fs::read(p) { if let Some(f) = String::from_utf8_lossy(&b).lines().find_map(|l| l.strip_prefix("IconFile=").map(|f| PathBuf::from(f.trim()))) { if crate::hard::on_fixed_disk(&f.to_string_lossy()) && f.exists() { return f; } } } } p.to_path_buf() }
 /// The icon of a file or app as plain pixels.
 pub unsafe fn pixels(src: &Path, size: i32) -> Result<(u32, Vec<u8>)> {
     // Windows needs up to 40 ms for one icon: remember them

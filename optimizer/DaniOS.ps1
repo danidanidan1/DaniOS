@@ -508,11 +508,50 @@ function Test-Sandbox($Actions) {
 
 # ---------------------------------------------------------------- saved state
 
-function Test-TrustedDir([string]$Dir) {
-    $item = Get-Item -LiteralPath $Dir -Force
+# Creates a folder that is protected from its first moment: nobody but administrators
+# and the system can write in it. It fails if the folder is already there.
+function New-SecureDir([string]$Path, [switch]$AdminsOnly) {
+    if (Test-Path -LiteralPath $Path) { throw "$Path already exists" }
+    $sddl = 'O:BAG:BAD:P(A;OICI;FA;;;BA)(A;OICI;FA;;;SY)'
+    if (-not $AdminsOnly) { $sddl += '(A;OICI;0x1200a9;;;BU)' }
+    $acl = New-Object Security.AccessControl.DirectorySecurity
+    $acl.SetSecurityDescriptorSddlForm($sddl)
+    [void][IO.Directory]::CreateDirectory($Path, $acl)
+    # CreateDirectory says nothing if somebody else was faster, so look again
+    if (-not (Test-TrustedPath $Path)) { throw "$Path is not protected, stopping" }
+}
+
+# True if the file or folder belongs to administrators or the system, is no link,
+# and nobody else may write to it.
+function Test-TrustedPath([string]$Path) {
+    $item = Get-Item -LiteralPath $Path -Force
     if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { return $false }
-    $owner = (Get-Acl -LiteralPath $Dir).GetOwner([Security.Principal.SecurityIdentifier]).Value
-    return (@('S-1-5-32-544', 'S-1-5-18') -contains $owner)
+    $trusted = @('S-1-5-32-544', 'S-1-5-18')
+    $acl = Get-Acl -LiteralPath $Path
+    if ($trusted -notcontains $acl.GetOwner([Security.Principal.SecurityIdentifier]).Value) { return $false }
+    # everything except read, execute, read permissions and synchronize
+    $harmless = 0x1200A9
+    foreach ($rule in $acl.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier])) {
+        if ($rule.AccessControlType -ne 'Allow' -or $trusted -contains $rule.IdentityReference.Value) { continue }
+        if ([int64]$rule.FileSystemRights -band (-bnot [int64]$harmless)) { return $false }
+    }
+    return $true
+}
+
+# The whole state folder: itself, runs, every run and every file in it.
+function Test-TrustedState([string]$Dir) {
+    if (-not (Test-TrustedPath $Dir)) { return $false }
+    $root = Join-Path $Dir 'runs'
+    if (-not (Test-Path -LiteralPath $root)) { return $true }
+    if (-not (Test-TrustedPath $root)) { return $false }
+    foreach ($run in @(Get-ChildItem -LiteralPath $root -Force)) {
+        if (-not (Test-TrustedPath $run.FullName)) { return $false }
+        if (-not $run.PSIsContainer) { continue }
+        foreach ($file in @(Get-ChildItem -LiteralPath $run.FullName -Force)) {
+            if (-not (Test-TrustedPath $file.FullName)) { return $false }
+        }
+    }
+    return $true
 }
 
 # The default folder must be writable by administrators only, or a normal
@@ -522,18 +561,14 @@ function Initialize-StateDir([string]$Dir) {
         New-Item -ItemType Directory -Force -Path (Join-Path $Dir 'runs') | Out-Null
         return
     }
-    if ((Test-Path -LiteralPath $Dir) -and -not (Test-TrustedDir $Dir)) {
+    if ((Test-Path -LiteralPath $Dir) -and -not (Test-TrustedState $Dir)) {
         $aside = $Dir + '.untrusted-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
         Rename-Item -LiteralPath $Dir -NewName (Split-Path -Leaf $aside)
-        Write-Log "WARNING: $Dir was not created by an administrator. Moved to $aside." Yellow
+        Write-Log "WARNING: $Dir could be changed by normal programs. Moved to $aside." Yellow
     }
-    if (-not (Test-Path -LiteralPath $Dir)) {
-        New-Item -ItemType Directory -Path $Dir | Out-Null
-        & icacls.exe $Dir /inheritance:r /grant '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-545:(OI)(CI)RX' | Out-Null
-        if ($LASTEXITCODE -ne 0) { throw "could not protect $Dir" }
-        & icacls.exe $Dir /setowner '*S-1-5-32-544' | Out-Null
-    }
-    New-Item -ItemType Directory -Force -Path (Join-Path $Dir 'runs') | Out-Null
+    if (-not (Test-Path -LiteralPath $Dir)) { New-SecureDir $Dir }
+    $runs = Join-Path $Dir 'runs'
+    if (-not (Test-Path -LiteralPath $runs)) { New-SecureDir $runs }
 }
 
 function Get-Runs([string]$StateDir) {
@@ -723,8 +758,8 @@ function Get-OpenActions($Run) {
 }
 
 function Invoke-Undo([string]$StateDir, [string]$Which, [bool]$WhatIf, [bool]$Yes) {
-    if ($StateDir -eq $script:DefaultStateDir -and (Test-Path -LiteralPath $StateDir) -and -not (Test-TrustedDir $StateDir)) {
-        throw "$StateDir was not created by an administrator, its contents cannot be trusted"
+    if ($StateDir -eq $script:DefaultStateDir -and (Test-Path -LiteralPath $StateDir) -and -not (Test-TrustedState $StateDir)) {
+        throw "$StateDir can be changed by normal programs, so its contents cannot be trusted"
     }
     $runs = @(Get-Runs $StateDir)
     $open = @($runs | Where-Object { @(Get-OpenActions $_).Count -gt 0 })

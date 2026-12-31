@@ -218,3 +218,33 @@ function New-IsoFile([string]$Source, [string]$Path, [string]$Label) {
     & $oscdimg -m -o -u2 -udfver102 "-l$Label" "-bootdata:$boot" $Source $Path
     if ($LASTEXITCODE -ne 0) { throw "oscdimg failed with code $LASTEXITCODE" }
 }
+
+# Creates a folder that is protected from its first moment: nobody but administrators
+# and the system can write in it. It fails if the folder is already there.
+function New-SecureDir([string]$Path, [switch]$AdminsOnly) {
+    if (Test-Path -LiteralPath $Path) { throw "$Path already exists" }
+    $sddl = 'O:BAG:BAD:P(A;OICI;FA;;;BA)(A;OICI;FA;;;SY)'
+    if (-not $AdminsOnly) { $sddl += '(A;OICI;0x1200a9;;;BU)' }
+    $acl = New-Object Security.AccessControl.DirectorySecurity
+    $acl.SetSecurityDescriptorSddlForm($sddl)
+    [void][IO.Directory]::CreateDirectory($Path, $acl)
+    # CreateDirectory says nothing if somebody else was faster, so look again
+    if (-not (Test-TrustedPath $Path)) { throw "$Path is not protected, stopping" }
+}
+
+# True if the file or folder belongs to administrators or the system, is no link,
+# and nobody else may write to it.
+function Test-TrustedPath([string]$Path) {
+    $item = Get-Item -LiteralPath $Path -Force
+    if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { return $false }
+    $trusted = @('S-1-5-32-544', 'S-1-5-18')
+    $acl = Get-Acl -LiteralPath $Path
+    if ($trusted -notcontains $acl.GetOwner([Security.Principal.SecurityIdentifier]).Value) { return $false }
+    # everything except read, execute, read permissions and synchronize
+    $harmless = 0x1200A9
+    foreach ($rule in $acl.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier])) {
+        if ($rule.AccessControlType -ne 'Allow' -or $trusted -contains $rule.IdentityReference.Value) { continue }
+        if ([int64]$rule.FileSystemRights -band (-bnot [int64]$harmless)) { return $false }
+    }
+    return $true
+}

@@ -7,6 +7,12 @@ use windows::Win32::Storage::FileSystem::*;
 use windows::Win32::System::Performance::*;
 #[link(name = "kernel32")] extern "system" { fn DeviceIoControl(h: HANDLE, code: u32, i: *const c_void, n: u32, o: *mut c_void, m: u32, r: *mut u32, v: *const c_void) -> i32; }
 
+/// True for a plain path on a fixed disk of this PC. Looking at a network path makes Windows sign in to that computer, so a shortcut from the internet must never decide where we look.
+pub fn on_fixed_disk(p: &str) -> bool {
+    let b = p.as_bytes(); if b.len() < 4 || !b[0].is_ascii_alphabetic() || b[1] != b':' || !(b[2] == b'\\' || b[2] == b'/') { return false; }
+    unsafe { GetDriveTypeW(&HSTRING::from(format!("{}:\\", b[0] as char))) == 3 } }
+#[test] fn icon_paths() { for bad in ["", "C:", "\\\\host\\a.ico", "//host/a.ico", "\\\\?\\UNC\\host\\a.ico", "\\\\.\\C:\\a.ico", "a.ico", "C:a.ico"] { assert!(!on_fixed_disk(bad), "{bad}"); }
+    if let Ok(d) = std::env::var("SystemRoot") { assert!(on_fixed_disk(&format!("{d}\\a.ico"))); } }
 /// Real local disks as (letter, free, all). Cloud drives such as Google Drive call themselves fixed too, but have no disk underneath; USB sticks are left out.
 pub fn disks() -> Vec<(char, u64, u64)> { unsafe {
     // tests: a PC with six disks
