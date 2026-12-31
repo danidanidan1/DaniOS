@@ -733,6 +733,7 @@ function Invoke-Apply($Tweaks, [string]$ProfileName, [string]$StateDir, [bool]$W
                 Save-Json $run.state $run.path          # old value is on disk before the change
                 Invoke-CrashHook 'before' $number $sandbox
                 try {
+                    if ($a.type -eq 'feature') { Write-Log "  $(Get-ActionLabel $a): Windows is working on it, this can take a few minutes..." }
                     Set-Action $a $old
                     Invoke-CrashHook 'after' $number $sandbox
                     $rec.new = Get-ActionState $a
@@ -823,6 +824,7 @@ function Invoke-Undo([string]$StateDir, [string]$Which, [bool]$WhatIf, [bool]$Ye
                 }
                 if ($WhatIf) { Write-Log "  restore $(Get-ActionLabel $a): $(Format-State $a $cur) -> $(Format-State $a $r.old)"; continue }
                 # registry and services are always restored: it also removes keys we created
+                if ($a.type -eq 'feature' -and $now -cne $was) { Write-Log "  $(Get-ActionLabel $a): Windows is working on it, this can take a few minutes..." }
                 if ($now -cne $was -or $a.type -eq 'registry' -or $a.type -eq 'service') { Restore-Action $a $r.old }
                 $after = Get-ActionState $a
                 if ((Get-StateKey $a $after) -cne $was) { throw "still $(Format-State $a $after)" }

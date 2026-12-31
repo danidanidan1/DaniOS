@@ -27,7 +27,7 @@ use windows::Win32::Security::Cryptography::{BCryptGenRandom, BCRYPT_USE_SYSTEM_
 use windows::Win32::System::SystemInformation::GetSystemDirectoryW;
 use windows::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken, GetExitCodeProcess, WaitForSingleObject};
 use windows::Win32::UI::Shell::{ShellExecuteExW, SEE_MASK_NOASYNC, SEE_MASK_NOCLOSEPROCESS, SHELLEXECUTEINFOW};
-use windows::Win32::UI::WindowsAndMessaging::SW_HIDE;
+use windows::Win32::UI::WindowsAndMessaging::{SetForegroundWindow, SW_HIDE};
 
 include!(concat!(env!("OUT_DIR"), "/scripts.rs"));
 
@@ -584,6 +584,8 @@ fn elevated(root: &Path, script: &str, args: &[String], hwnd: isize, show: &mut 
             let last = GetLastError();
             return if last == ERROR_CANCELLED || e.code() == ERROR_CANCELLED.to_hresult() { End::Declined } else { End::Error(e.message()) };
         }
+        // the permission window took the keyboard away and the hidden PowerShell never gives it back
+        let _ = SetForegroundWindow(HWND(hwnd as _));
         let mut shown = 0;
         loop {
             let done = WaitForSingleObject(info.hProcess, 400) == WAIT_OBJECT_0;

@@ -181,7 +181,8 @@ impl St {
     }
     /// The page a new program should open again (none for the welcome page, which comes by itself; none for a window of its own, which stays).
     fn back(&self) -> usize { if self.page == LISTED || crate::basic::STANDALONE.load(std::sync::atomic::Ordering::Relaxed) { 0 } else { self.page + 1 } }
-    fn shut(&mut self) { self.open = false; self.last = Instant::now(); }
+    /// Closing the welcome page is an answer too: it does not come back with every change of the look.
+    fn shut(&mut self) { if self.page == LISTED { crate::look::set("welcome", 1); } self.open = false; self.last = Instant::now(); }
     fn at(&self, x: i32, y: i32) -> Option<A> { let (x, y) = (x as f32 / self.s - M, y as f32 / self.s - M); self.hits.iter().rev().find(|h| inside(&h.0, x, y)).map(|h| h.1) }
     unsafe fn act(&mut self, a: A) -> Do { match a { A::Nav(i) => self.go(i), A::Close => self.shut(), A::Theme(i) => { crate::look::set("theme", i); self.dirty = true; crate::lock::follow(); if crate::basic::current() == 2 { crate::basic::picture(); } } A::Seg(r, n) => { if let Some(Do::Pick(k)) = self.rows.get(r).map(|r| r.act.clone()) { if k == "look" { let new = 2usize.saturating_sub(n); if Some(new) != crate::basic::chosen() { crate::basic::apply(new); self.knob.clear(); self.fill(); crate::basic::tell_new(self.back()); } } else { crate::look::set(k, n); self.fill(); } } } A::Day(d) => { self.day = d; self.dirty = true; } A::Month(n) => { self.month += n; self.dirty = true; } A::Row(i) => { if let Some(r) = self.rows.get(i) { return r.act.clone(); } } } Do::Nothing }
 }

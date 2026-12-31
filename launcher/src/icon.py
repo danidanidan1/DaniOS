@@ -1,6 +1,6 @@
 # Draws launcher.ico: a blue rounded square with a white "D". Plain Python, no libraries.
 # After a change: python icon.py && windres app.rc app.o
-import struct, os
+import struct, os, zlib
 def pixel(x, y):  # x, y in 0..1
     def round_box(x0, y0, x1, y1, r):
         dx = max(x0 + r - x, 0, x - (x1 - r)); dy = max(y0 + r - y, 0, y - (y1 - r))
@@ -28,9 +28,15 @@ def image(n, s=4):
         rows.append(row)
     mask = bytes((n + 31) // 32 * 4) * n
     return struct.pack('<IiiHHIIiiII', 40, n, n * 2, 1, 32, 0, 0, 0, 0, 0, 0) + b''.join(rows) + mask
-sizes = [16, 20, 24, 32, 48, 64]
-data = [image(n) for n in sizes]
+def png(n):  # the big size as PNG, or the file would grow by 260 KB; docks and large icons use it
+    d = image(n, 3)[40:]
+    rows = [d[i * n * 4:(i + 1) * n * 4] for i in range(n - 1, -1, -1)]
+    raw = b''.join(b'\0' + b''.join(bytes((r[i + 2], r[i + 1], r[i], r[i + 3])) for i in range(0, n * 4, 4)) for r in rows)
+    part = lambda k, v: struct.pack('>I', len(v)) + k + v + struct.pack('>I', zlib.crc32(k + v))
+    return b'\x89PNG\r\n\x1a\n' + part(b'IHDR', struct.pack('>IIBBBBB', n, n, 8, 6, 0, 0, 0)) + part(b'IDAT', zlib.compress(raw, 9)) + part(b'IEND', b'')
+sizes = [16, 20, 24, 32, 48, 64, 256]
+data = [png(n) if n == 256 else image(n) for n in sizes]
 out = struct.pack('<HHH', 0, 1, len(sizes)); at = 6 + 16 * len(sizes)
 for n, d in zip(sizes, data):
-    out += struct.pack('<BBBBHHII', n, n, 0, 0, 1, 32, len(d), at); at += len(d)
+    out += struct.pack('<BBBBHHII', n % 256, n % 256, 0, 0, 1, 32, len(d), at); at += len(d)
 open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'launcher.ico'), 'wb').write(out + b''.join(data))

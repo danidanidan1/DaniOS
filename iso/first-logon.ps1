@@ -61,7 +61,7 @@ if ($hasDesktop) {
         if ($isAdmin) {
             # the desktop must run as a normal program, not as administrator
             $task = 'DaniOS desktop setup'
-            $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$install`" -Autostart" -ErrorAction Stop
+            $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$install`" -Autostart" -ErrorAction Stop
             $principal = New-ScheduledTaskPrincipal -UserId $identity.Name -LogonType Interactive -RunLevel Limited -ErrorAction Stop
             $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
             Register-ScheduledTask -TaskName $task -Action $action -Principal $principal -Settings $settings -Force -ErrorAction Stop | Out-Null
