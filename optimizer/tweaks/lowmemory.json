@@ -1,0 +1,95 @@
+[
+  {
+    "id": "group-services",
+    "title": "Windows services share processes again",
+    "why": "With more than 3.5 GB of RAM, Windows runs almost every service in a process of its own. Grouping them, as it does on small PCs, saves memory.",
+    "risk": "low",
+    "breaks": "If one service crashes, the others in its group restart with it. Services in one process are less separated from each other.",
+    "profiles": [
+      "Lite"
+    ],
+    "minBuild": 22000,
+    "restart": true,
+    "actions": [
+      {
+        "type": "registry",
+        "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control",
+        "name": "SvcHostSplitThresholdInKB",
+        "kind": "DWord",
+        "value": 67108864
+      }
+    ]
+  },
+  {
+    "id": "onedrive-start",
+    "title": "OneDrive does not start with Windows",
+    "why": "Saves memory if you do not use it. Same switch as in Task Manager, Startup apps.",
+    "risk": "low",
+    "breaks": "Files do not sync until you open OneDrive.",
+    "profiles": [
+      "Lite"
+    ],
+    "minBuild": 22000,
+    "restart": false,
+    "actions": [
+      {
+        "type": "registry",
+        "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run",
+        "name": "OneDrive",
+        "kind": "Binary",
+        "value": [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "id": "search-index-off",
+    "title": "No background file index",
+    "why": "The indexer reads the disk and uses memory; most noticeable on hard disks and weak processors.",
+    "risk": "medium",
+    "breaks": "Searching for files is slower and does not look inside them; search in Outlook is limited. Finding apps still works.",
+    "profiles": [
+      "Lite"
+    ],
+    "minBuild": 22000,
+    "restart": false,
+    "actions": [
+      {
+        "type": "service",
+        "name": "WSearch",
+        "startup": "Disabled",
+        "stop": true
+      }
+    ]
+  },
+  {
+    "id": "print-spooler-off",
+    "title": "Printing service off",
+    "why": "For PCs without a printer.",
+    "risk": "medium",
+    "breaks": "Nothing can print, not even to PDF.",
+    "profiles": [],
+    "minBuild": 22000,
+    "restart": false,
+    "actions": [
+      {
+        "type": "service",
+        "name": "Spooler",
+        "startup": "Disabled",
+        "stop": true
+      }
+    ]
+  }
+]

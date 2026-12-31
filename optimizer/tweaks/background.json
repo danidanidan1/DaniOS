@@ -1,115 +1,120 @@
 [
-{
-  "id": "delivery-optimization-peers",
-  "title": "Windows Update does not upload to other PCs",
-  "why": "Updates download from Microsoft only; your connection is not used to send them to others. Updates stay on.",
-  "risk": "low",
-  "breaks": "Several PCs at home each download their own copy. Settings may show 'some settings are managed by your organization'.",
-  "profiles": [
-    "Safe",
-    "Gaming",
-    "Lean"
-  ],
-  "minBuild": 22000,
-  "restart": false,
-  "actions": [
-    {
-      "type": "registry",
-      "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization",
-      "name": "DODownloadMode",
-      "kind": "DWord",
-      "value": 0
-    }
-  ]
-},
-{
-  "id": "edge-background",
-  "title": "Edge does not stay running in the background",
-  "why": "Turns off Startup Boost and background mode. Frees memory when Edge is closed.",
-  "risk": "low",
-  "breaks": "Edge opens a bit slower; web app notifications stop when it is closed.",
-  "profiles": [
-    "Lean"
-  ],
-  "minBuild": 22000,
-  "restart": false,
-  "actions": [
-    {
-      "type": "registry",
-      "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
-      "name": "StartupBoostEnabled",
-      "kind": "DWord",
-      "value": 0
-    },
-    {
-      "type": "registry",
-      "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
-      "name": "BackgroundModeEnabled",
-      "kind": "DWord",
-      "value": 0
-    }
-  ]
-},
-{
-  "id": "startup-delay",
-  "title": "No artificial delay for startup programs",
-  "why": "Explorer starts your startup programs sooner. Worth a few seconds after sign-in at most; undocumented value.",
-  "risk": "low",
-  "breaks": "Right after sign-in the PC can feel busier.",
-  "profiles": [
-    "Lean"
-  ],
-  "minBuild": 22000,
-  "restart": true,
-  "actions": [
-    {
-      "type": "registry",
-      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize",
-      "name": "StartupDelayInMSec",
-      "kind": "DWord",
-      "value": 0
-    }
-  ]
-},
-{
-  "id": "background-apps",
-  "title": "Store apps may not run in the background",
-  "why": "Saves memory on small PCs.",
-  "risk": "medium",
-  "breaks": "No notifications, alarms or live updates from Store apps while closed (mail, chat, clock).",
-  "profiles": [
-    "Lean"
-  ],
-  "minBuild": 22000,
-  "restart": true,
-  "actions": [
-    {
-      "type": "registry",
-      "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
-      "name": "LetAppsRunInBackground",
-      "kind": "DWord",
-      "value": 2
-    }
-  ]
-},
-{
-  "id": "maps-service",
-  "title": "Downloaded Maps service only on demand",
-  "why": "The service no longer starts by itself. Very small saving.",
-  "risk": "low",
-  "breaks": "Offline maps update only when a map app asks.",
-  "profiles": [
-    "Lean"
-  ],
-  "minBuild": 22000,
-  "restart": false,
-  "actions": [
-    {
-      "type": "service",
-      "name": "MapsBroker",
-      "startup": "Manual",
-      "stop": true
-    }
-  ]
-}
+  {
+    "id": "delivery-optimization-peers",
+    "title": "Windows Update does not upload to other PCs",
+    "why": "Updates download from Microsoft only; your connection is not used to send them to others. Updates stay on.",
+    "risk": "low",
+    "breaks": "Several PCs at home each download their own copy. Settings may show 'some settings are managed by your organization'.",
+    "profiles": [
+      "Safe",
+      "Gaming",
+      "Lean",
+      "Lite"
+    ],
+    "minBuild": 22000,
+    "restart": false,
+    "actions": [
+      {
+        "type": "registry",
+        "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization",
+        "name": "DODownloadMode",
+        "kind": "DWord",
+        "value": 0
+      }
+    ]
+  },
+  {
+    "id": "edge-background",
+    "title": "Edge does not stay running in the background",
+    "why": "Turns off Startup Boost and background mode. Frees memory when Edge is closed.",
+    "risk": "low",
+    "breaks": "Edge opens a bit slower; web app notifications stop when it is closed.",
+    "profiles": [
+      "Lean",
+      "Lite"
+    ],
+    "minBuild": 22000,
+    "restart": false,
+    "actions": [
+      {
+        "type": "registry",
+        "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "StartupBoostEnabled",
+        "kind": "DWord",
+        "value": 0
+      },
+      {
+        "type": "registry",
+        "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "BackgroundModeEnabled",
+        "kind": "DWord",
+        "value": 0
+      }
+    ]
+  },
+  {
+    "id": "startup-delay",
+    "title": "No artificial delay for startup programs",
+    "why": "Explorer starts your startup programs sooner. Worth a few seconds after sign-in at most; undocumented value.",
+    "risk": "low",
+    "breaks": "Right after sign-in the PC can feel busier.",
+    "profiles": [
+      "Lean",
+      "Lite"
+    ],
+    "minBuild": 22000,
+    "restart": true,
+    "actions": [
+      {
+        "type": "registry",
+        "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize",
+        "name": "StartupDelayInMSec",
+        "kind": "DWord",
+        "value": 0
+      }
+    ]
+  },
+  {
+    "id": "background-apps",
+    "title": "Store apps may not run in the background",
+    "why": "Saves memory on small PCs.",
+    "risk": "medium",
+    "breaks": "No notifications, alarms or live updates from Store apps while closed (mail, chat, clock).",
+    "profiles": [
+      "Lean",
+      "Lite"
+    ],
+    "minBuild": 22000,
+    "restart": true,
+    "actions": [
+      {
+        "type": "registry",
+        "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+        "name": "LetAppsRunInBackground",
+        "kind": "DWord",
+        "value": 2
+      }
+    ]
+  },
+  {
+    "id": "maps-service",
+    "title": "Downloaded Maps service only on demand",
+    "why": "The service no longer starts by itself. Very small saving.",
+    "risk": "low",
+    "breaks": "Offline maps update only when a map app asks.",
+    "profiles": [
+      "Lean",
+      "Lite"
+    ],
+    "minBuild": 22000,
+    "restart": false,
+    "actions": [
+      {
+        "type": "service",
+        "name": "MapsBroker",
+        "startup": "Manual",
+        "stop": true
+      }
+    ]
+  }
 ]

@@ -3,7 +3,7 @@
 #
 #   .\build-iso.ps1 -Iso C:\Win11.iso -Out C:\DaniOS.iso                     # lists the editions
 #   .\build-iso.ps1 -Iso C:\Win11.iso -Out C:\DaniOS.iso -Edition Pro
-#   options: -Profile Safe|Gaming|Lean  -WorkDir <folder on NTFS>  -LocalAccount  -WhatIf
+#   options: -Profile Safe|Gaming|Lean|Lite  -WorkDir <folder on NTFS>  -LocalAccount  -WhatIf
 #
 # Exit codes: 0 ok, 1 failed, 2 bad arguments, 3 not administrator.
 param(
@@ -26,9 +26,9 @@ function Stop-Bad([string]$Message, [int]$Code = 2) {
 }
 
 # ---- arguments
-if (-not $Iso -or -not $Out) { Stop-Bad 'Use: build-iso.ps1 -Iso <your Windows 11 ISO> -Out <new ISO> -Edition <name or index> [-Profile Safe|Gaming|Lean]' }
-$known = @('Safe', 'Gaming', 'Lean') | Where-Object { $_ -eq $Profile }
-if (-not $known) { Stop-Bad "Unknown profile '$Profile'. Use Safe, Gaming or Lean." }
+if (-not $Iso -or -not $Out) { Stop-Bad 'Use: build-iso.ps1 -Iso <your Windows 11 ISO> -Out <new ISO> -Edition <name or index> [-Profile Safe|Gaming|Lean|Lite]' }
+$known = @('Safe', 'Gaming', 'Lean', 'Lite') | Where-Object { $_ -eq $Profile }
+if (-not $known) { Stop-Bad "Unknown profile '$Profile'. Use Safe, Gaming, Lean or Lite." }
 $Profile = $known
 $Iso = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Iso)
 $Out = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Out)

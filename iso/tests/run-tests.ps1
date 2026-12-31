@@ -99,7 +99,7 @@ try {
     $lean = Get-AppRemovalList $tweaks 'Lean'
     Check 'apps read from tweaks, Store protected' (($lean.Names -join ',') -eq 'Microsoft.BingNews' -and ($lean.Skipped -join ',') -eq 'Microsoft.WindowsStore')
     Check 'profile without apps removes none' ((Get-AppRemovalList $tweaks 'Safe').Names.Count -eq 0)
-    foreach ($p in 'Safe', 'Gaming', 'Lean') {
+    foreach ($p in 'Safe', 'Gaming', 'Lean', 'Lite') {
         $real = Get-AppRemovalList (Join-Path $repo 'optimizer\tweaks') $p
         Check "real list ($p, $($real.Source), $($real.Names.Count) apps) has nothing protected" ($real.Skipped.Count -eq 0)
     }

@@ -6,16 +6,18 @@ param(
     [switch]$WhatIf
 )
 $ErrorActionPreference = 'Continue'
-if (@('Safe', 'Gaming', 'Lean') -notcontains $Profile) { $Profile = 'Safe' }
+if (@('Safe', 'Gaming', 'Lean', 'Lite') -notcontains $Profile) { $Profile = 'Safe' }
 $setup = $PSScriptRoot
 $logDir = Join-Path $env:ProgramData 'DaniOS\logs'
 $done = Join-Path $env:ProgramData 'DaniOS\first-logon.done'
 $optimizer = Join-Path $setup 'optimizer\DaniOS.ps1'
 $install = Join-Path $setup 'install.ps1'
+$drivers = Join-Path $setup 'optimizer\drivers.ps1'
 $hasDesktop = Test-Path -LiteralPath (Join-Path $setup 'dist\DaniMixer.exe')
 
 if ($WhatIf) {
     Write-Host "Would run: $optimizer -Apply -Profile $Profile -Yes"
+    Write-Host "Would install drivers: $drivers -Install"
     Write-Host "Would install the desktop: $hasDesktop"
     exit 0
 }
@@ -36,7 +38,7 @@ function Say([string]$Text) {
 Say 'DaniOS is finishing the setup. You can already use the PC. Please do not restart for a few minutes.'
 $problems = 0
 
-Say "Step 1 of 2: applying the $Profile tweaks ..."
+Say "Step 1 of 3: applying the $Profile tweaks ..."
 try {
     $arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$optimizer`" -Apply -Profile $Profile -Yes"
     if ($isAdmin) {
@@ -51,7 +53,7 @@ try {
 } catch { $problems++; Say "  Tweaks skipped: $($_.Exception.Message)" }
 
 if ($hasDesktop) {
-    Say 'Step 2 of 2: installing the DaniOS desktop ...'
+    Say 'Step 2 of 3: installing the DaniOS desktop ...'
     try {
         for ($i = 0; $i -lt 60 -and -not (Get-Process explorer -ErrorAction SilentlyContinue); $i++) { Start-Sleep -Seconds 2 }
         if ($isAdmin) {
@@ -77,8 +79,16 @@ if ($hasDesktop) {
         if ($result -ne 0) { $problems++; Say "  The desktop installer returned $result. You can run it later: $install" }
     } catch { $problems++; Say "  Desktop not installed: $($_.Exception.Message)" }
 } else {
-    Say 'Step 2 of 2: no desktop files on this ISO, skipped.'
+    Say 'Step 2 of 3: no desktop files on this ISO, skipped.'
 }
+
+Say 'Step 3 of 3: looking for drivers with Windows Update ...'
+try {
+    if ($isAdmin) {
+        & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $drivers -Install 2>&1 | ForEach-Object { Say "  $_" }
+        if ($LASTEXITCODE -ne 0) { Say '  Some drivers are still missing. Windows Update keeps looking by itself.' }
+    } else { Say '  Skipped: not an administrator. Windows Update looks for drivers by itself.' }
+} catch { Say "  Drivers skipped: $($_.Exception.Message)" }
 
 # Windows runs the answer file command only once; this marker also stops a second run by hand.
 Set-Content -LiteralPath $done -Value (Get-Date -Format 's') -ErrorAction SilentlyContinue

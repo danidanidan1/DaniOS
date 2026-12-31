@@ -1,175 +1,179 @@
 [
-{
-  "id": "game-mode",
-  "title": "Game Mode on",
-  "why": "Windows gives the game priority over background work. It is on by default; this only matters if it was switched off.",
-  "risk": "none",
-  "breaks": "Rarely a game stutters with Game Mode; switch it off then.",
-  "profiles": [
-    "Gaming"
-  ],
-  "minBuild": 22000,
-  "restart": false,
-  "actions": [
-    {
-      "type": "registry",
-      "path": "HKCU\\Software\\Microsoft\\GameBar",
-      "name": "AutoGameModeEnabled",
-      "kind": "DWord",
-      "value": 1
-    }
-  ]
-},
-{
-  "id": "game-background-recording",
-  "title": "No background game recording",
-  "why": "The Game Bar stops recording all the time 'just in case'. Saves GPU, disk and memory if it was on.",
-  "risk": "none",
-  "breaks": "Win+Alt+G (save the last moments) does not work.",
-  "profiles": [
-    "Gaming"
-  ],
-  "minBuild": 22000,
-  "restart": false,
-  "actions": [
-    {
-      "type": "registry",
-      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
-      "name": "HistoricalCaptureEnabled",
-      "kind": "DWord",
-      "value": 0
-    }
-  ]
-},
-{
-  "id": "gpu-scheduling",
-  "title": "Hardware-accelerated GPU scheduling on",
-  "why": "The graphics card manages its own queue. Needed for some frame generation; the speed gain depends on card and driver and can be zero.",
-  "risk": "low",
-  "breaks": "With old drivers some games or capture tools misbehave.",
-  "profiles": [
-    "Gaming"
-  ],
-  "minBuild": 22000,
-  "restart": true,
-  "actions": [
-    {
-      "type": "registry",
-      "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers",
-      "name": "HwSchMode",
-      "kind": "DWord",
-      "value": 2
-    }
-  ]
-},
-{
-  "id": "accessibility-shortcuts",
-  "title": "No Sticky Keys pop-up in games",
-  "why": "Pressing Shift five times or holding it no longer interrupts a game.",
-  "risk": "low",
-  "breaks": "The keyboard shortcuts that switch on Sticky, Toggle and Filter Keys are off; Settings still works.",
-  "profiles": [
-    "Gaming"
-  ],
-  "minBuild": 22000,
-  "restart": true,
-  "actions": [
-    {
-      "type": "registry",
-      "path": "HKCU\\Control Panel\\Accessibility\\StickyKeys",
-      "name": "Flags",
-      "kind": "String",
-      "value": "506"
-    },
-    {
-      "type": "registry",
-      "path": "HKCU\\Control Panel\\Accessibility\\ToggleKeys",
-      "name": "Flags",
-      "kind": "String",
-      "value": "58"
-    },
-    {
-      "type": "registry",
-      "path": "HKCU\\Control Panel\\Accessibility\\Keyboard Response",
-      "name": "Flags",
-      "kind": "String",
-      "value": "122"
-    }
-  ]
-},
-{
-  "id": "game-capture-off",
-  "title": "Turn off Game Bar capture completely",
-  "why": "No recording or screenshot machinery behind games.",
-  "risk": "low",
-  "breaks": "No recording or screenshots with the Game Bar.",
-  "profiles": [],
-  "minBuild": 22000,
-  "restart": false,
-  "actions": [
-    {
-      "type": "registry",
-      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
-      "name": "AppCaptureEnabled",
-      "kind": "DWord",
-      "value": 0
-    },
-    {
-      "type": "registry",
-      "path": "HKCU\\System\\GameConfigStore",
-      "name": "GameDVR_Enabled",
-      "kind": "DWord",
-      "value": 0
-    }
-  ]
-},
-{
-  "id": "mouse-acceleration-off",
-  "title": "Turn off mouse acceleration",
-  "why": "The pointer moves the same distance for the same hand movement. A matter of taste.",
-  "risk": "low",
-  "breaks": "The mouse feels different.",
-  "profiles": [],
-  "minBuild": 22000,
-  "restart": true,
-  "actions": [
-    {
-      "type": "registry",
-      "path": "HKCU\\Control Panel\\Mouse",
-      "name": "MouseSpeed",
-      "kind": "String",
-      "value": "0"
-    },
-    {
-      "type": "registry",
-      "path": "HKCU\\Control Panel\\Mouse",
-      "name": "MouseThreshold1",
-      "kind": "String",
-      "value": "0"
-    },
-    {
-      "type": "registry",
-      "path": "HKCU\\Control Panel\\Mouse",
-      "name": "MouseThreshold2",
-      "kind": "String",
-      "value": "0"
-    }
-  ]
-},
-{
-  "id": "high-performance-plan",
-  "title": "High performance power plan",
-  "why": "The processor does not slow down to save power. Little or no gain on modern desktops.",
-  "risk": "medium",
-  "breaks": "More heat, noise and power use; bad on battery. Not present on many laptops.",
-  "profiles": [],
-  "minBuild": 22000,
-  "restart": false,
-  "actions": [
-    {
-      "type": "power",
-      "scheme": "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c"
-    }
-  ]
-}
+  {
+    "id": "game-mode",
+    "title": "Game Mode on",
+    "why": "Windows gives the game priority over background work. It is on by default; this only matters if it was switched off.",
+    "risk": "none",
+    "breaks": "Rarely a game stutters with Game Mode; switch it off then.",
+    "profiles": [
+      "Gaming",
+      "Lite"
+    ],
+    "minBuild": 22000,
+    "restart": false,
+    "actions": [
+      {
+        "type": "registry",
+        "path": "HKCU\\Software\\Microsoft\\GameBar",
+        "name": "AutoGameModeEnabled",
+        "kind": "DWord",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "game-background-recording",
+    "title": "No background game recording",
+    "why": "The Game Bar stops recording all the time 'just in case'. Saves GPU, disk and memory if it was on.",
+    "risk": "none",
+    "breaks": "Win+Alt+G (save the last moments) does not work.",
+    "profiles": [
+      "Gaming",
+      "Lite"
+    ],
+    "minBuild": 22000,
+    "restart": false,
+    "actions": [
+      {
+        "type": "registry",
+        "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+        "name": "HistoricalCaptureEnabled",
+        "kind": "DWord",
+        "value": 0
+      }
+    ]
+  },
+  {
+    "id": "gpu-scheduling",
+    "title": "Hardware-accelerated GPU scheduling on",
+    "why": "The graphics card manages its own queue. Needed for some frame generation; the speed gain depends on card and driver and can be zero.",
+    "risk": "low",
+    "breaks": "With old drivers some games or capture tools misbehave.",
+    "profiles": [
+      "Gaming",
+      "Lite"
+    ],
+    "minBuild": 22000,
+    "restart": true,
+    "actions": [
+      {
+        "type": "registry",
+        "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers",
+        "name": "HwSchMode",
+        "kind": "DWord",
+        "value": 2
+      }
+    ]
+  },
+  {
+    "id": "accessibility-shortcuts",
+    "title": "No Sticky Keys pop-up in games",
+    "why": "Pressing Shift five times or holding it no longer interrupts a game.",
+    "risk": "low",
+    "breaks": "The keyboard shortcuts that switch on Sticky, Toggle and Filter Keys are off; Settings still works.",
+    "profiles": [
+      "Gaming",
+      "Lite"
+    ],
+    "minBuild": 22000,
+    "restart": true,
+    "actions": [
+      {
+        "type": "registry",
+        "path": "HKCU\\Control Panel\\Accessibility\\StickyKeys",
+        "name": "Flags",
+        "kind": "String",
+        "value": "506"
+      },
+      {
+        "type": "registry",
+        "path": "HKCU\\Control Panel\\Accessibility\\ToggleKeys",
+        "name": "Flags",
+        "kind": "String",
+        "value": "58"
+      },
+      {
+        "type": "registry",
+        "path": "HKCU\\Control Panel\\Accessibility\\Keyboard Response",
+        "name": "Flags",
+        "kind": "String",
+        "value": "122"
+      }
+    ]
+  },
+  {
+    "id": "game-capture-off",
+    "title": "Turn off Game Bar capture completely",
+    "why": "No recording or screenshot machinery behind games.",
+    "risk": "low",
+    "breaks": "No recording or screenshots with the Game Bar.",
+    "profiles": [],
+    "minBuild": 22000,
+    "restart": false,
+    "actions": [
+      {
+        "type": "registry",
+        "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+        "name": "AppCaptureEnabled",
+        "kind": "DWord",
+        "value": 0
+      },
+      {
+        "type": "registry",
+        "path": "HKCU\\System\\GameConfigStore",
+        "name": "GameDVR_Enabled",
+        "kind": "DWord",
+        "value": 0
+      }
+    ]
+  },
+  {
+    "id": "mouse-acceleration-off",
+    "title": "Turn off mouse acceleration",
+    "why": "The pointer moves the same distance for the same hand movement. A matter of taste.",
+    "risk": "low",
+    "breaks": "The mouse feels different.",
+    "profiles": [],
+    "minBuild": 22000,
+    "restart": true,
+    "actions": [
+      {
+        "type": "registry",
+        "path": "HKCU\\Control Panel\\Mouse",
+        "name": "MouseSpeed",
+        "kind": "String",
+        "value": "0"
+      },
+      {
+        "type": "registry",
+        "path": "HKCU\\Control Panel\\Mouse",
+        "name": "MouseThreshold1",
+        "kind": "String",
+        "value": "0"
+      },
+      {
+        "type": "registry",
+        "path": "HKCU\\Control Panel\\Mouse",
+        "name": "MouseThreshold2",
+        "kind": "String",
+        "value": "0"
+      }
+    ]
+  },
+  {
+    "id": "high-performance-plan",
+    "title": "High performance power plan",
+    "why": "The processor does not slow down to save power. Little or no gain on modern desktops.",
+    "risk": "medium",
+    "breaks": "More heat, noise and power use; bad on battery. Not present on many laptops.",
+    "profiles": [],
+    "minBuild": 22000,
+    "restart": false,
+    "actions": [
+      {
+        "type": "power",
+        "scheme": "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c"
+      }
+    ]
+  }
 ]

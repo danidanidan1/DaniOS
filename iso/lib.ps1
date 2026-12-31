@@ -102,7 +102,7 @@ function Test-MediaLayout([string]$Root) {
 }
 
 function Get-Answerfile([string]$Template, [string]$ProfileName, [bool]$LocalAccount) {
-    if (@('Safe', 'Gaming', 'Lean') -cnotcontains $ProfileName) { throw "Unknown profile $ProfileName" }
+    if (@('Safe', 'Gaming', 'Lean', 'Lite') -cnotcontains $ProfileName) { throw "Unknown profile $ProfileName" }
     $local = ''
     if ($LocalAccount) { $local = '<HideOnlineAccountScreens>true</HideOnlineAccountScreens>' }
     return $Template.Replace('{{PROFILE}}', $ProfileName).Replace('<!--LOCAL_ACCOUNT-->', $local)

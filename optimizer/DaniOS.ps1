@@ -1,8 +1,8 @@
 # DaniOS optimizer: reversible tweaks for Windows 11.
 # Windows PowerShell 5.1, ASCII only, no external modules.
 #
-#   DaniOS.ps1 -List [-Json] [-Profile <Safe|Gaming|Lean>]
-#   DaniOS.ps1 -Apply -Profile <Safe|Gaming|Lean> [-Include id,..] [-Exclude id,..] [-WhatIf] [-Yes]
+#   DaniOS.ps1 -List [-Json] [-Profile <Safe|Gaming|Lean|Lite>]
+#   DaniOS.ps1 -Apply -Profile <Safe|Gaming|Lean|Lite> [-Include id,..] [-Exclude id,..] [-WhatIf] [-Yes]
 #   DaniOS.ps1 -Undo [last|all|<run id>] [-WhatIf] [-Yes]
 #   DaniOS.ps1 -Status
 #
@@ -19,7 +19,7 @@ $script:DefaultStateDir = Join-Path $env:ProgramData 'DaniOS'
 $script:Sandbox = 'HKCU\Software\DaniOS-test'
 $script:UserSid = ''       # set when the desktop user is not the account running the script
 $script:LogFile = ''
-$script:Profiles = @('Safe', 'Gaming', 'Lean')
+$script:Profiles = @('Safe', 'Gaming', 'Lean', 'Lite')
 $script:Types = @('registry', 'service', 'task', 'appx', 'power', 'feature')
 
 # ---------------------------------------------------------------- small helpers
@@ -904,7 +904,7 @@ function Get-Options([object[]]$Raw) {
         if ($match.Count -eq 0) { throw "BADARG unknown profile: $($o.Profile)" }
         $o.Profile = $match[0]
     }
-    if ($o.Apply -and -not $o.Profile -and @($o.Include).Count -eq 0) { throw 'BADARG -Apply needs -Profile (Safe, Gaming or Lean)' }
+    if ($o.Apply -and -not $o.Profile -and @($o.Include).Count -eq 0) { throw 'BADARG -Apply needs -Profile (Safe, Gaming, Lean or Lite)' }
     if (-not $o.UndoTarget) { $o.UndoTarget = 'last' }
     $o.StateDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($o.StateDir)
     $o.TweakDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($o.TweakDir)
@@ -947,7 +947,7 @@ function Invoke-Main([object[]]$Raw) {
         $m = $_.Exception.Message
         if ($m.StartsWith('BADARG ')) {
             Write-Host ('Error: ' + $m.Substring(7)) -ForegroundColor Red
-            Write-Host 'Usage: DaniOS.ps1 -List [-Json] | -Apply -Profile <Safe|Gaming|Lean> [-Include id,..] [-Exclude id,..] [-WhatIf] [-Yes] | -Undo [last|all|<run id>] | -Status'
+            Write-Host 'Usage: DaniOS.ps1 -List [-Json] | -Apply -Profile <Safe|Gaming|Lean|Lite> [-Include id,..] [-Exclude id,..] [-WhatIf] [-Yes] | -Undo [last|all|<run id>] | -Status'
             return 2
         }
         Write-Log "Error: $m" Red

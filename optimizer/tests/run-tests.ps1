@@ -87,7 +87,7 @@ try {
 
     Write-Host '== tweak files'
     $files = @(Get-ChildItem (Join-Path $opt 'tweaks') -Filter *.json)
-    $expected = 'apps', 'background', 'gaming', 'interface', 'privacy', 'storage'
+    $expected = 'apps', 'background', 'gaming', 'interface', 'lowmemory', 'privacy', 'storage'
     Check 'all groups present' ((@($files | ForEach-Object { $_.BaseName } | Sort-Object) -join ',') -eq ($expected -join ','))
     $ids = @()
     foreach ($f in $files) {

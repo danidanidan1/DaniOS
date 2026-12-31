@@ -10,8 +10,9 @@ the app again and, if that fails, you install it from the Microsoft Store.
 | Safe | 22 |
 | Gaming | 26 |
 | Lean | 48 |
-| only with -Include | 12 |
-| all | 64 |
+| Lite | 60 |
+| only with -Include | 8 |
+| all | 68 |
 
 ## apps
 
@@ -19,7 +20,7 @@ the app again and, if that fails, you install it from the Microsoft Store.
 
 A news feed app.
 
-- Profiles: Lean
+- Profiles: Lean, Lite
 - Risk: low
 - May break: The app is gone. Undo tries to register it again; if that fails, install it from the Store.
 - Changes:
@@ -29,7 +30,7 @@ A news feed app.
 
 The weather app; websites do the same.
 
-- Profiles: Lean
+- Profiles: Lean, Lite
 - Risk: low
 - May break: The app is gone. Undo tries to register it again; if that fails, install it from the Store.
 - Changes:
@@ -39,7 +40,7 @@ The weather app; websites do the same.
 
 The part that puts Bing results into Windows search.
 
-- Profiles: Lean
+- Profiles: Lean, Lite
 - Risk: low
 - May break: The app is gone. Undo tries to register it again; if that fails, install it from the Store.
 - Changes:
@@ -49,7 +50,7 @@ The part that puts Bing results into Windows search.
 
 Removes the Copilot app.
 
-- Profiles: Lean
+- Profiles: Lean, Lite
 - Risk: low
 - May break: No Copilot; the Copilot key does nothing useful. Undo tries to register it again; if that fails, install it from the Store.
 - Changes:
@@ -60,7 +61,7 @@ Removes the Copilot app.
 
 The 'get Office' launcher. Installed Office programs stay.
 
-- Profiles: Lean
+- Profiles: Lean, Lite
 - Risk: low
 - May break: The app is gone. Undo tries to register it again; if that fails, install it from the Store.
 - Changes:
@@ -70,7 +71,7 @@ The 'get Office' launcher. Installed Office programs stay.
 
 A video editor with paid extras.
 
-- Profiles: Lean
+- Profiles: Lean, Lite
 - Risk: low
 - May break: Projects stored inside the app may be lost. Undo tries to register it again; if that fails, install it from the Store.
 - Changes:
@@ -80,7 +81,7 @@ A video editor with paid extras.
 
 Only needed to send feedback to Microsoft.
 
-- Profiles: Lean
+- Profiles: Lean, Lite
 - Risk: low
 - May break: The app is gone. Undo tries to register it again; if that fails, install it from the Store.
 - Changes:
@@ -90,7 +91,7 @@ Only needed to send feedback to Microsoft.
 
 The 'get started' app.
 
-- Profiles: Lean
+- Profiles: Lean, Lite
 - Risk: low
 - May break: The app is gone. Undo tries to register it again; if that fails, install it from the Store.
 - Changes:
@@ -100,7 +101,7 @@ The 'get started' app.
 
 Microsoft has retired this app.
 
-- Profiles: Lean
+- Profiles: Lean, Lite
 - Risk: low
 - May break: It may not be in the Store any more, so it may not come back. Undo tries to register it again; if that fails, install it from the Store.
 - Changes:
@@ -110,7 +111,7 @@ Microsoft has retired this app.
 
 A task list app.
 
-- Profiles: Lean
+- Profiles: Lean, Lite
 - Risk: low
 - May break: Lists not synced to an account are lost. Undo tries to register it again; if that fails, install it from the Store.
 - Changes:
@@ -120,7 +121,7 @@ A task list app.
 
 Automation tool most home users never open.
 
-- Profiles: Lean
+- Profiles: Lean, Lite
 - Risk: low
 - May break: The app is gone. Undo tries to register it again; if that fails, install it from the Store.
 - Changes:
@@ -130,7 +131,7 @@ Automation tool most home users never open.
 
 Dev Home, Mixed Reality Portal, Skype and the LinkedIn shortcut, where present.
 
-- Profiles: Lean
+- Profiles: Lean, Lite
 - Risk: low
 - May break: Retired apps may not come back. Undo tries to register it again; if that fails, install it from the Store.
 - Changes:
@@ -143,7 +144,7 @@ Dev Home, Mixed Reality Portal, Skype and the LinkedIn shortcut, where present.
 
 A card game with ads.
 
-- Profiles: only with `-Include app-solitaire`
+- Profiles: Lite
 - Risk: low
 - May break: Local progress may be lost. Undo tries to register it again; if that fails, install it from the Store.
 - Changes:
@@ -153,7 +154,7 @@ A card game with ads.
 
 Old video player; Media Player stays.
 
-- Profiles: only with `-Include app-movies-tv`
+- Profiles: Lite
 - Risk: low
 - May break: Bought films need this app or the website. Undo tries to register it again; if that fails, install it from the Store.
 - Changes:
@@ -163,7 +164,7 @@ Old video player; Media Player stays.
 
 Only needed to link a phone.
 
-- Profiles: only with `-Include app-phone-link`
+- Profiles: Lite
 - Risk: low
 - May break: No phone messages and photos on the PC. Undo tries to register it again; if that fails, install it from the Store.
 - Changes:
@@ -173,7 +174,7 @@ Only needed to link a phone.
 
 Remove it if you do not use Teams.
 
-- Profiles: only with `-Include app-teams`
+- Profiles: Lite
 - Risk: low
 - May break: The app is gone. Undo tries to register it again; if that fails, install it from the Store.
 - Changes:
@@ -183,7 +184,7 @@ Remove it if you do not use Teams.
 
 Remove it if you read mail elsewhere.
 
-- Profiles: only with `-Include app-new-outlook`
+- Profiles: Lite
 - Risk: low
 - May break: No Outlook mail app. Undo tries to register it again; if that fails, install it from the Store.
 - Changes:
@@ -205,7 +206,7 @@ Remote help tool that scammers like to misuse.
 
 Updates download from Microsoft only; your connection is not used to send them to others. Updates stay on.
 
-- Profiles: Safe, Gaming, Lean
+- Profiles: Safe, Gaming, Lean, Lite
 - Risk: low
 - May break: Several PCs at home each download their own copy. Settings may show 'some settings are managed by your organization'.
 - Changes:
@@ -215,7 +216,7 @@ Updates download from Microsoft only; your connection is not used to send them t
 
 Turns off Startup Boost and background mode. Frees memory when Edge is closed.
 
-- Profiles: Lean
+- Profiles: Lean, Lite
 - Risk: low
 - May break: Edge opens a bit slower; web app notifications stop when it is closed.
 - Changes:
@@ -226,7 +227,7 @@ Turns off Startup Boost and background mode. Frees memory when Edge is closed.
 
 Explorer starts your startup programs sooner. Worth a few seconds after sign-in at most; undocumented value.
 
-- Profiles: Lean
+- Profiles: Lean, Lite
 - Risk: low
 - May break: Right after sign-in the PC can feel busier.
 - Needs a restart or sign-out
@@ -237,7 +238,7 @@ Explorer starts your startup programs sooner. Worth a few seconds after sign-in 
 
 Saves memory on small PCs.
 
-- Profiles: Lean
+- Profiles: Lean, Lite
 - Risk: medium
 - May break: No notifications, alarms or live updates from Store apps while closed (mail, chat, clock).
 - Needs a restart or sign-out
@@ -248,7 +249,7 @@ Saves memory on small PCs.
 
 The service no longer starts by itself. Very small saving.
 
-- Profiles: Lean
+- Profiles: Lean, Lite
 - Risk: low
 - May break: Offline maps update only when a map app asks.
 - Changes:
@@ -260,7 +261,7 @@ The service no longer starts by itself. Very small saving.
 
 Windows gives the game priority over background work. It is on by default; this only matters if it was switched off.
 
-- Profiles: Gaming
+- Profiles: Gaming, Lite
 - Risk: none
 - May break: Rarely a game stutters with Game Mode; switch it off then.
 - Changes:
@@ -270,7 +271,7 @@ Windows gives the game priority over background work. It is on by default; this 
 
 The Game Bar stops recording all the time 'just in case'. Saves GPU, disk and memory if it was on.
 
-- Profiles: Gaming
+- Profiles: Gaming, Lite
 - Risk: none
 - May break: Win+Alt+G (save the last moments) does not work.
 - Changes:
@@ -280,7 +281,7 @@ The Game Bar stops recording all the time 'just in case'. Saves GPU, disk and me
 
 The graphics card manages its own queue. Needed for some frame generation; the speed gain depends on card and driver and can be zero.
 
-- Profiles: Gaming
+- Profiles: Gaming, Lite
 - Risk: low
 - May break: With old drivers some games or capture tools misbehave.
 - Needs a restart or sign-out
@@ -291,7 +292,7 @@ The graphics card manages its own queue. Needed for some frame generation; the s
 
 Pressing Shift five times or holding it no longer interrupts a game.
 
-- Profiles: Gaming
+- Profiles: Gaming, Lite
 - Risk: low
 - May break: The keyboard shortcuts that switch on Sticky, Toggle and Filter Keys are off; Settings still works.
 - Needs a restart or sign-out
@@ -340,7 +341,7 @@ The processor does not slow down to save power. Little or no gain on modern desk
 
 Removes promoted apps, tips and account reminders from the Start menu.
 
-- Profiles: Safe, Gaming, Lean
+- Profiles: Safe, Gaming, Lean, Lite
 - Risk: none
 - May break: Nothing.
 - Changes:
@@ -353,7 +354,7 @@ Removes promoted apps, tips and account reminders from the Start menu.
 
 Windows stops popping up tips while you work.
 
-- Profiles: Safe, Gaming, Lean
+- Profiles: Safe, Gaming, Lean, Lite
 - Risk: none
 - May break: Nothing.
 - Changes:
@@ -365,7 +366,7 @@ Windows stops popping up tips while you work.
 
 Removes the full screen offers after updates.
 
-- Profiles: Safe, Gaming, Lean
+- Profiles: Safe, Gaming, Lean, Lite
 - Risk: none
 - May break: Nothing.
 - Changes:
@@ -376,7 +377,7 @@ Removes the full screen offers after updates.
 
 Removes the offers shown inside Settings.
 
-- Profiles: Safe, Gaming, Lean
+- Profiles: Safe, Gaming, Lean, Lite
 - Risk: none
 - May break: Nothing.
 - Changes:
@@ -388,7 +389,7 @@ Removes the offers shown inside Settings.
 
 Removes the text overlays on the lock screen. The picture stays.
 
-- Profiles: Safe, Gaming, Lean
+- Profiles: Safe, Gaming, Lean, Lite
 - Risk: none
 - May break: Spotlight 'fun facts' are not shown.
 - Changes:
@@ -399,7 +400,7 @@ Removes the text overlays on the lock screen. The picture stays.
 
 Removes OneDrive and Microsoft 365 banners in File Explorer.
 
-- Profiles: Safe, Gaming, Lean
+- Profiles: Safe, Gaming, Lean, Lite
 - Risk: low
 - May break: Real sync provider messages are hidden too.
 - Changes:
@@ -409,7 +410,7 @@ Removes OneDrive and Microsoft 365 banners in File Explorer.
 
 Windows stops adding promoted apps on its own. The policy value only counts on Enterprise and Education; the others work on every edition.
 
-- Profiles: Safe, Gaming, Lean
+- Profiles: Safe, Gaming, Lean, Lite
 - Risk: none
 - May break: Nothing.
 - Changes:
@@ -422,7 +423,7 @@ Windows stops adding promoted apps on its own. The policy value only counts on E
 
 Start search shows only what is on the PC and typing is not sent to Bing.
 
-- Profiles: Safe, Gaming, Lean
+- Profiles: Safe, Gaming, Lean, Lite
 - Risk: low
 - May break: No web suggestions in Start.
 - Needs a restart or sign-out
@@ -433,7 +434,7 @@ Start search shows only what is on the PC and typing is not sent to Bing.
 
 Turns off search highlights.
 
-- Profiles: Safe, Gaming, Lean
+- Profiles: Safe, Gaming, Lean, Lite
 - Risk: none
 - May break: Nothing.
 - Changes:
@@ -444,7 +445,7 @@ Turns off search highlights.
 
 You can see that 'photo.jpg.exe' is a program. A safety gain.
 
-- Profiles: Safe, Gaming, Lean
+- Profiles: Safe, Gaming, Lean, Lite
 - Risk: none
 - May break: Renaming shows the extension; do not delete it.
 - Changes:
@@ -454,7 +455,7 @@ You can see that 'photo.jpg.exe' is a program. A safety gain.
 
 Close a frozen app without Task Manager.
 
-- Profiles: Safe, Gaming, Lean
+- Profiles: Safe, Gaming, Lean, Lite
 - Risk: none
 - May break: Unsaved work is lost if you click it.
 - Needs Windows build 22631 or newer
@@ -465,7 +466,7 @@ Close a frozen app without Task Manager.
 
 Removes the Widgets button and its news feed, which keeps web processes in memory.
 
-- Profiles: Lean
+- Profiles: Lean, Lite
 - Risk: low
 - May break: No weather or widgets on the taskbar. Settings may show 'some settings are managed by your organization'.
 - Needs a restart or sign-out
@@ -476,7 +477,7 @@ Removes the Widgets button and its news feed, which keeps web processes in memor
 
 Windows may not take snapshots of your screen (Copilot+ PCs; does nothing elsewhere).
 
-- Profiles: Lean
+- Profiles: Lean, Lite
 - Risk: medium
 - May break: Recall is gone. Saved snapshots are deleted and undo cannot bring them back.
 - Needs a restart or sign-out
@@ -489,7 +490,7 @@ Windows may not take snapshots of your screen (Copilot+ PCs; does nothing elsewh
 
 Removes the AI actions on screen content (Copilot+ PCs).
 
-- Profiles: Lean
+- Profiles: Lean, Lite
 - Risk: low
 - May break: No Click to Do.
 - Needs a restart or sign-out
@@ -501,7 +502,7 @@ Removes the AI actions on screen content (Copilot+ PCs).
 
 Both are plain editors again. The policies need a recent app version.
 
-- Profiles: Lean
+- Profiles: Lean, Lite
 - Risk: low
 - May break: No Writing tools in Notepad, no Cocreator, Image Creator or generative fill in Paint.
 - Needs Windows build 22621 or newer
@@ -515,7 +516,7 @@ Both are plain editors again. The policies need a recent app version.
 
 Lighter on weak PCs and feels faster; does not raise game speed.
 
-- Profiles: Lean
+- Profiles: Lean, Lite
 - Risk: low
 - May break: Windows looks plainer.
 - Needs a restart or sign-out
@@ -537,13 +538,56 @@ Brings back the long context menu without 'Show more options'. Undocumented, may
 - Changes:
   - registry HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32 : (default) -> "" (String)
 
+## lowmemory
+
+### Windows services share processes again (`group-services`)
+
+With more than 3.5 GB of RAM, Windows runs almost every service in a process of its own. Grouping them, as it does on small PCs, saves memory.
+
+- Profiles: Lite
+- Risk: low
+- May break: If one service crashes, the others in its group restart with it. Services in one process are less separated from each other.
+- Needs a restart or sign-out
+- Changes:
+  - registry HKLM\SYSTEM\CurrentControlSet\Control : SvcHostSplitThresholdInKB -> 67108864 (DWord)
+
+### OneDrive does not start with Windows (`onedrive-start`)
+
+Saves memory if you do not use it. Same switch as in Task Manager, Startup apps.
+
+- Profiles: Lite
+- Risk: low
+- May break: Files do not sync until you open OneDrive.
+- Changes:
+  - registry HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run : OneDrive -> [3,0,0,0,0,0,0,0,0,0,0,0] (Binary)
+
+### No background file index (`search-index-off`)
+
+The indexer reads the disk and uses memory; most noticeable on hard disks and weak processors.
+
+- Profiles: Lite
+- Risk: medium
+- May break: Searching for files is slower and does not look inside them; search in Outlook is limited. Finding apps still works.
+- Changes:
+  - service WSearch -> Disabled, stopped
+
+### Printing service off (`print-spooler-off`)
+
+For PCs without a printer.
+
+- Profiles: only with `-Include print-spooler-off`
+- Risk: medium
+- May break: Nothing can print, not even to PDF.
+- Changes:
+  - service Spooler -> Disabled, stopped
+
 ## privacy
 
 ### Send only required diagnostic data (`telemetry-required`)
 
 Turns off the optional diagnostic data (app use, browsing history in Microsoft apps). Required data is still sent; Home and Pro cannot send none.
 
-- Profiles: Safe, Gaming, Lean
+- Profiles: Safe, Gaming, Lean, Lite
 - Risk: low
 - May break: Windows Insider builds need optional data. Settings may show 'some settings are managed by your organization'.
 - Changes:
@@ -553,7 +597,7 @@ Turns off the optional diagnostic data (app use, browsing history in Microsoft a
 
 Apps can no longer use one ID to show you targeted ads. The number of ads stays the same.
 
-- Profiles: Safe, Gaming, Lean
+- Profiles: Safe, Gaming, Lean, Lite
 - Risk: none
 - May break: Nothing.
 - Changes:
@@ -563,7 +607,7 @@ Apps can no longer use one ID to show you targeted ads. The number of ads stays 
 
 Microsoft may not use diagnostic data to personalise suggestions.
 
-- Profiles: Safe, Gaming, Lean
+- Profiles: Safe, Gaming, Lean, Lite
 - Risk: none
 - May break: Nothing.
 - Changes:
@@ -573,7 +617,7 @@ Microsoft may not use diagnostic data to personalise suggestions.
 
 Stops the 'rate Windows' pop-ups.
 
-- Profiles: Safe, Gaming, Lean
+- Profiles: Safe, Gaming, Lean, Lite
 - Risk: none
 - May break: You can still send feedback yourself. Settings may show 'some settings are managed by your organization'.
 - Changes:
@@ -584,7 +628,7 @@ Stops the 'rate Windows' pop-ups.
 
 Windows stops keeping a list of what you opened for sync with your account.
 
-- Profiles: Safe, Gaming, Lean
+- Profiles: Safe, Gaming, Lean, Lite
 - Risk: low
 - May break: 'Pick up where you left off' across devices. Settings may show 'some settings are managed by your organization'.
 - Changes:
@@ -596,7 +640,7 @@ Windows stops keeping a list of what you opened for sync with your account.
 
 Stops the personal dictionary built from what you type and write.
 
-- Profiles: Safe, Gaming, Lean
+- Profiles: Safe, Gaming, Lean, Lite
 - Risk: low
 - May break: Text and handwriting suggestions learn less about your words.
 - Changes:
@@ -609,7 +653,7 @@ Stops the personal dictionary built from what you type and write.
 
 Websites can no longer read your Windows language list to identify you.
 
-- Profiles: Safe, Gaming, Lean
+- Profiles: Safe, Gaming, Lean, Lite
 - Risk: low
 - May break: A few sites may show the wrong language.
 - Changes:
@@ -619,7 +663,7 @@ Websites can no longer read your Windows language list to identify you.
 
 Turns off the scheduled tasks for usage statistics, feedback campaigns and the disk data report. Disk failure warnings stay on. Small effect.
 
-- Profiles: Safe, Gaming, Lean
+- Profiles: Safe, Gaming, Lean, Lite
 - Risk: none
 - May break: Nothing.
 - Changes:
@@ -634,7 +678,7 @@ Turns off the scheduled tasks for usage statistics, feedback campaigns and the d
 
 Edge stops using your history for ads and stops promoting its own features.
 
-- Profiles: Safe, Gaming, Lean
+- Profiles: Safe, Gaming, Lean, Lite
 - Risk: low
 - May break: Edge says it is managed by your organization.
 - Changes:
@@ -646,7 +690,7 @@ Edge stops using your history for ads and stops promoting its own features.
 
 Start search stops querying your Microsoft, work or school account.
 
-- Profiles: Lean
+- Profiles: Lean, Lite
 - Risk: low
 - May break: Start search no longer finds OneDrive or Outlook items.
 - Changes:
@@ -657,7 +701,7 @@ Start search stops querying your Microsoft, work or school account.
 
 The clipboard stays on this PC.
 
-- Profiles: Lean
+- Profiles: Lean, Lite
 - Risk: low
 - May break: Copy on one device, paste on another. Settings may show 'some settings are managed by your organization'.
 - Changes:
@@ -667,7 +711,7 @@ The clipboard stays on this PC.
 
 Windows stops counting app starts.
 
-- Profiles: Lean
+- Profiles: Lean, Lite
 - Risk: low
 - May break: Start shows no 'most used' apps.
 - Changes:
@@ -677,7 +721,7 @@ Windows stops counting app starts.
 
 Stops the Connected User Experiences and Telemetry service. Saves a little memory and network.
 
-- Profiles: Lean
+- Profiles: Lean, Lite
 - Risk: medium
 - May break: Feedback Hub diagnostics, Insider builds, and some Xbox achievements have been reported to stop.
 - Changes:
@@ -699,7 +743,7 @@ Your voice is not sent to Microsoft.
 
 Frees disk space by itself. Recycle Bin and Downloads are set to never be cleaned.
 
-- Profiles: Safe, Gaming, Lean
+- Profiles: Safe, Gaming, Lean, Lite
 - Risk: low
 - May break: Temporary files of apps you no longer use are deleted (not restorable).
 - Changes:
@@ -715,7 +759,7 @@ Frees disk space by itself. Recycle Bin and Downloads are set to never be cleane
 
 Two Windows features almost nobody uses at home. Small saving.
 
-- Profiles: Lean
+- Profiles: Lean, Lite
 - Risk: low
 - May break: Company Work Folders sync; printing to XPS.
 - Needs a restart or sign-out

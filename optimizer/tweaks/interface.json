@@ -1,526 +1,542 @@
 [
-{
-  "id": "start-suggestions",
-  "title": "No suggestions and account nags in Start",
-  "why": "Removes promoted apps, tips and account reminders from the Start menu.",
-  "risk": "none",
-  "breaks": "Nothing.",
-  "profiles": [
-    "Safe",
-    "Gaming",
-    "Lean"
-  ],
-  "minBuild": 22000,
-  "restart": false,
-  "actions": [
-    {
-      "type": "registry",
-      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
-      "name": "SubscribedContent-338388Enabled",
-      "kind": "DWord",
-      "value": 0
-    },
-    {
-      "type": "registry",
-      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
-      "name": "SystemPaneSuggestionsEnabled",
-      "kind": "DWord",
-      "value": 0
-    },
-    {
-      "type": "registry",
-      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
-      "name": "Start_IrisRecommendations",
-      "kind": "DWord",
-      "value": 0
-    },
-    {
-      "type": "registry",
-      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
-      "name": "Start_AccountNotifications",
-      "kind": "DWord",
-      "value": 0
-    }
-  ]
-},
-{
-  "id": "tips-notifications",
-  "title": "No tips and suggestion notifications",
-  "why": "Windows stops popping up tips while you work.",
-  "risk": "none",
-  "breaks": "Nothing.",
-  "profiles": [
-    "Safe",
-    "Gaming",
-    "Lean"
-  ],
-  "minBuild": 22000,
-  "restart": false,
-  "actions": [
-    {
-      "type": "registry",
-      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
-      "name": "SubscribedContent-338389Enabled",
-      "kind": "DWord",
-      "value": 0
-    },
-    {
-      "type": "registry",
-      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
-      "name": "SoftLandingEnabled",
-      "kind": "DWord",
-      "value": 0
-    },
-    {
-      "type": "registry",
-      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.SystemToast.Suggested",
-      "name": "Enabled",
-      "kind": "DWord",
-      "value": 0
-    }
-  ]
-},
-{
-  "id": "welcome-experience",
-  "title": "No 'welcome' or 'finish setting up' screens",
-  "why": "Removes the full screen offers after updates.",
-  "risk": "none",
-  "breaks": "Nothing.",
-  "profiles": [
-    "Safe",
-    "Gaming",
-    "Lean"
-  ],
-  "minBuild": 22000,
-  "restart": false,
-  "actions": [
-    {
-      "type": "registry",
-      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
-      "name": "SubscribedContent-310093Enabled",
-      "kind": "DWord",
-      "value": 0
-    },
-    {
-      "type": "registry",
-      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement",
-      "name": "ScoobeSystemSettingEnabled",
-      "kind": "DWord",
-      "value": 0
-    }
-  ]
-},
-{
-  "id": "settings-suggestions",
-  "title": "No suggested content in Settings",
-  "why": "Removes the offers shown inside Settings.",
-  "risk": "none",
-  "breaks": "Nothing.",
-  "profiles": [
-    "Safe",
-    "Gaming",
-    "Lean"
-  ],
-  "minBuild": 22000,
-  "restart": false,
-  "actions": [
-    {
-      "type": "registry",
-      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
-      "name": "SubscribedContent-338393Enabled",
-      "kind": "DWord",
-      "value": 0
-    },
-    {
-      "type": "registry",
-      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
-      "name": "SubscribedContent-353694Enabled",
-      "kind": "DWord",
-      "value": 0
-    },
-    {
-      "type": "registry",
-      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
-      "name": "SubscribedContent-353696Enabled",
-      "kind": "DWord",
-      "value": 0
-    }
-  ]
-},
-{
-  "id": "lockscreen-tips",
-  "title": "No tips and ads on the lock screen",
-  "why": "Removes the text overlays on the lock screen. The picture stays.",
-  "risk": "none",
-  "breaks": "Spotlight 'fun facts' are not shown.",
-  "profiles": [
-    "Safe",
-    "Gaming",
-    "Lean"
-  ],
-  "minBuild": 22000,
-  "restart": false,
-  "actions": [
-    {
-      "type": "registry",
-      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
-      "name": "SubscribedContent-338387Enabled",
-      "kind": "DWord",
-      "value": 0
-    },
-    {
-      "type": "registry",
-      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
-      "name": "RotatingLockScreenOverlayEnabled",
-      "kind": "DWord",
-      "value": 0
-    }
-  ]
-},
-{
-  "id": "explorer-ads",
-  "title": "No offers in File Explorer",
-  "why": "Removes OneDrive and Microsoft 365 banners in File Explorer.",
-  "risk": "low",
-  "breaks": "Real sync provider messages are hidden too.",
-  "profiles": [
-    "Safe",
-    "Gaming",
-    "Lean"
-  ],
-  "minBuild": 22000,
-  "restart": false,
-  "actions": [
-    {
-      "type": "registry",
-      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
-      "name": "ShowSyncProviderNotifications",
-      "kind": "DWord",
-      "value": 0
-    }
-  ]
-},
-{
-  "id": "consumer-apps",
-  "title": "No automatic installs of promoted apps",
-  "why": "Windows stops adding promoted apps on its own. The policy value only counts on Enterprise and Education; the others work on every edition.",
-  "risk": "none",
-  "breaks": "Nothing.",
-  "profiles": [
-    "Safe",
-    "Gaming",
-    "Lean"
-  ],
-  "minBuild": 22000,
-  "restart": false,
-  "actions": [
-    {
-      "type": "registry",
-      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
-      "name": "SilentInstalledAppsEnabled",
-      "kind": "DWord",
-      "value": 0
-    },
-    {
-      "type": "registry",
-      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
-      "name": "PreInstalledAppsEnabled",
-      "kind": "DWord",
-      "value": 0
-    },
-    {
-      "type": "registry",
-      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
-      "name": "OemPreInstalledAppsEnabled",
-      "kind": "DWord",
-      "value": 0
-    },
-    {
-      "type": "registry",
-      "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
-      "name": "DisableWindowsConsumerFeatures",
-      "kind": "DWord",
-      "value": 1
-    }
-  ]
-},
-{
-  "id": "search-web-results",
-  "title": "No Bing web results in Start search",
-  "why": "Start search shows only what is on the PC and typing is not sent to Bing.",
-  "risk": "low",
-  "breaks": "No web suggestions in Start.",
-  "profiles": [
-    "Safe",
-    "Gaming",
-    "Lean"
-  ],
-  "minBuild": 22000,
-  "restart": true,
-  "actions": [
-    {
-      "type": "registry",
-      "path": "HKCU\\Software\\Policies\\Microsoft\\Windows\\Explorer",
-      "name": "DisableSearchBoxSuggestions",
-      "kind": "DWord",
-      "value": 1
-    }
-  ]
-},
-{
-  "id": "search-highlights",
-  "title": "No pictures and news in the search box",
-  "why": "Turns off search highlights.",
-  "risk": "none",
-  "breaks": "Nothing.",
-  "profiles": [
-    "Safe",
-    "Gaming",
-    "Lean"
-  ],
-  "minBuild": 22000,
-  "restart": false,
-  "actions": [
-    {
-      "type": "registry",
-      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings",
-      "name": "IsDynamicSearchBoxEnabled",
-      "kind": "DWord",
-      "value": 0
-    },
-    {
-      "type": "registry",
-      "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
-      "name": "EnableDynamicContentInWSB",
-      "kind": "DWord",
-      "value": 0
-    }
-  ]
-},
-{
-  "id": "file-extensions",
-  "title": "Show file name extensions",
-  "why": "You can see that 'photo.jpg.exe' is a program. A safety gain.",
-  "risk": "none",
-  "breaks": "Renaming shows the extension; do not delete it.",
-  "profiles": [
-    "Safe",
-    "Gaming",
-    "Lean"
-  ],
-  "minBuild": 22000,
-  "restart": false,
-  "actions": [
-    {
-      "type": "registry",
-      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
-      "name": "HideFileExt",
-      "kind": "DWord",
-      "value": 0
-    }
-  ]
-},
-{
-  "id": "taskbar-end-task",
-  "title": "'End task' in the taskbar right-click menu",
-  "why": "Close a frozen app without Task Manager.",
-  "risk": "none",
-  "breaks": "Unsaved work is lost if you click it.",
-  "profiles": [
-    "Safe",
-    "Gaming",
-    "Lean"
-  ],
-  "minBuild": 22631,
-  "restart": false,
-  "actions": [
-    {
-      "type": "registry",
-      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings",
-      "name": "TaskbarEndTask",
-      "kind": "DWord",
-      "value": 1
-    }
-  ]
-},
-{
-  "id": "widgets-off",
-  "title": "Turn off Widgets",
-  "why": "Removes the Widgets button and its news feed, which keeps web processes in memory.",
-  "risk": "low",
-  "breaks": "No weather or widgets on the taskbar. Settings may show 'some settings are managed by your organization'.",
-  "profiles": [
-    "Lean"
-  ],
-  "minBuild": 22000,
-  "restart": true,
-  "actions": [
-    {
-      "type": "registry",
-      "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh",
-      "name": "AllowNewsAndInterests",
-      "kind": "DWord",
-      "value": 0
-    }
-  ]
-},
-{
-  "id": "recall-off",
-  "title": "Turn off Recall",
-  "why": "Windows may not take snapshots of your screen (Copilot+ PCs; does nothing elsewhere).",
-  "risk": "medium",
-  "breaks": "Recall is gone. Saved snapshots are deleted and undo cannot bring them back.",
-  "profiles": [
-    "Lean"
-  ],
-  "minBuild": 26100,
-  "restart": true,
-  "actions": [
-    {
-      "type": "registry",
-      "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
-      "name": "AllowRecallEnablement",
-      "kind": "DWord",
-      "value": 0
-    },
-    {
-      "type": "registry",
-      "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
-      "name": "DisableAIDataAnalysis",
-      "kind": "DWord",
-      "value": 1
-    }
-  ]
-},
-{
-  "id": "click-to-do-off",
-  "title": "Turn off Click to Do",
-  "why": "Removes the AI actions on screen content (Copilot+ PCs).",
-  "risk": "low",
-  "breaks": "No Click to Do.",
-  "profiles": [
-    "Lean"
-  ],
-  "minBuild": 26100,
-  "restart": true,
-  "actions": [
-    {
-      "type": "registry",
-      "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
-      "name": "DisableClickToDo",
-      "kind": "DWord",
-      "value": 1
-    }
-  ]
-},
-{
-  "id": "app-ai-off",
-  "title": "No AI features in Notepad and Paint",
-  "why": "Both are plain editors again. The policies need a recent app version.",
-  "risk": "low",
-  "breaks": "No Writing tools in Notepad, no Cocreator, Image Creator or generative fill in Paint.",
-  "profiles": [
-    "Lean"
-  ],
-  "minBuild": 22621,
-  "restart": false,
-  "actions": [
-    {
-      "type": "registry",
-      "path": "HKLM\\SOFTWARE\\Policies\\WindowsNotepad",
-      "name": "DisableAIFeatures",
-      "kind": "DWord",
-      "value": 1
-    },
-    {
-      "type": "registry",
-      "path": "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
-      "name": "DisableCocreator",
-      "kind": "DWord",
-      "value": 1
-    },
-    {
-      "type": "registry",
-      "path": "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
-      "name": "DisableImageCreator",
-      "kind": "DWord",
-      "value": 1
-    },
-    {
-      "type": "registry",
-      "path": "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
-      "name": "DisableGenerativeFill",
-      "kind": "DWord",
-      "value": 1
-    }
-  ]
-},
-{
-  "id": "visual-effects",
-  "title": "Fewer animations and no transparency",
-  "why": "Lighter on weak PCs and feels faster; does not raise game speed.",
-  "risk": "low",
-  "breaks": "Windows looks plainer.",
-  "profiles": [
-    "Lean"
-  ],
-  "minBuild": 22000,
-  "restart": true,
-  "actions": [
-    {
-      "type": "registry",
-      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects",
-      "name": "VisualFXSetting",
-      "kind": "DWord",
-      "value": 3
-    },
-    {
-      "type": "registry",
-      "path": "HKCU\\Control Panel\\Desktop\\WindowMetrics",
-      "name": "MinAnimate",
-      "kind": "String",
-      "value": "0"
-    },
-    {
-      "type": "registry",
-      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
-      "name": "TaskbarAnimations",
-      "kind": "DWord",
-      "value": 0
-    },
-    {
-      "type": "registry",
-      "path": "HKCU\\Control Panel\\Desktop",
-      "name": "MenuShowDelay",
-      "kind": "String",
-      "value": "100"
-    },
-    {
-      "type": "registry",
-      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
-      "name": "EnableTransparency",
-      "kind": "DWord",
-      "value": 0
-    }
-  ]
-},
-{
-  "id": "classic-context-menu",
-  "title": "Full right-click menu at once",
-  "why": "Brings back the long context menu without 'Show more options'. Undocumented, may stop working after an update.",
-  "risk": "low",
-  "breaks": "The new compact menu is gone.",
-  "profiles": [],
-  "minBuild": 22000,
-  "restart": true,
-  "actions": [
-    {
-      "type": "registry",
-      "path": "HKCU\\Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32",
-      "name": "",
-      "kind": "String",
-      "value": ""
-    }
-  ]
-}
+  {
+    "id": "start-suggestions",
+    "title": "No suggestions and account nags in Start",
+    "why": "Removes promoted apps, tips and account reminders from the Start menu.",
+    "risk": "none",
+    "breaks": "Nothing.",
+    "profiles": [
+      "Safe",
+      "Gaming",
+      "Lean",
+      "Lite"
+    ],
+    "minBuild": 22000,
+    "restart": false,
+    "actions": [
+      {
+        "type": "registry",
+        "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SubscribedContent-338388Enabled",
+        "kind": "DWord",
+        "value": 0
+      },
+      {
+        "type": "registry",
+        "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SystemPaneSuggestionsEnabled",
+        "kind": "DWord",
+        "value": 0
+      },
+      {
+        "type": "registry",
+        "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "Start_IrisRecommendations",
+        "kind": "DWord",
+        "value": 0
+      },
+      {
+        "type": "registry",
+        "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "Start_AccountNotifications",
+        "kind": "DWord",
+        "value": 0
+      }
+    ]
+  },
+  {
+    "id": "tips-notifications",
+    "title": "No tips and suggestion notifications",
+    "why": "Windows stops popping up tips while you work.",
+    "risk": "none",
+    "breaks": "Nothing.",
+    "profiles": [
+      "Safe",
+      "Gaming",
+      "Lean",
+      "Lite"
+    ],
+    "minBuild": 22000,
+    "restart": false,
+    "actions": [
+      {
+        "type": "registry",
+        "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SubscribedContent-338389Enabled",
+        "kind": "DWord",
+        "value": 0
+      },
+      {
+        "type": "registry",
+        "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SoftLandingEnabled",
+        "kind": "DWord",
+        "value": 0
+      },
+      {
+        "type": "registry",
+        "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.SystemToast.Suggested",
+        "name": "Enabled",
+        "kind": "DWord",
+        "value": 0
+      }
+    ]
+  },
+  {
+    "id": "welcome-experience",
+    "title": "No 'welcome' or 'finish setting up' screens",
+    "why": "Removes the full screen offers after updates.",
+    "risk": "none",
+    "breaks": "Nothing.",
+    "profiles": [
+      "Safe",
+      "Gaming",
+      "Lean",
+      "Lite"
+    ],
+    "minBuild": 22000,
+    "restart": false,
+    "actions": [
+      {
+        "type": "registry",
+        "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SubscribedContent-310093Enabled",
+        "kind": "DWord",
+        "value": 0
+      },
+      {
+        "type": "registry",
+        "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement",
+        "name": "ScoobeSystemSettingEnabled",
+        "kind": "DWord",
+        "value": 0
+      }
+    ]
+  },
+  {
+    "id": "settings-suggestions",
+    "title": "No suggested content in Settings",
+    "why": "Removes the offers shown inside Settings.",
+    "risk": "none",
+    "breaks": "Nothing.",
+    "profiles": [
+      "Safe",
+      "Gaming",
+      "Lean",
+      "Lite"
+    ],
+    "minBuild": 22000,
+    "restart": false,
+    "actions": [
+      {
+        "type": "registry",
+        "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SubscribedContent-338393Enabled",
+        "kind": "DWord",
+        "value": 0
+      },
+      {
+        "type": "registry",
+        "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SubscribedContent-353694Enabled",
+        "kind": "DWord",
+        "value": 0
+      },
+      {
+        "type": "registry",
+        "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SubscribedContent-353696Enabled",
+        "kind": "DWord",
+        "value": 0
+      }
+    ]
+  },
+  {
+    "id": "lockscreen-tips",
+    "title": "No tips and ads on the lock screen",
+    "why": "Removes the text overlays on the lock screen. The picture stays.",
+    "risk": "none",
+    "breaks": "Spotlight 'fun facts' are not shown.",
+    "profiles": [
+      "Safe",
+      "Gaming",
+      "Lean",
+      "Lite"
+    ],
+    "minBuild": 22000,
+    "restart": false,
+    "actions": [
+      {
+        "type": "registry",
+        "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SubscribedContent-338387Enabled",
+        "kind": "DWord",
+        "value": 0
+      },
+      {
+        "type": "registry",
+        "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "RotatingLockScreenOverlayEnabled",
+        "kind": "DWord",
+        "value": 0
+      }
+    ]
+  },
+  {
+    "id": "explorer-ads",
+    "title": "No offers in File Explorer",
+    "why": "Removes OneDrive and Microsoft 365 banners in File Explorer.",
+    "risk": "low",
+    "breaks": "Real sync provider messages are hidden too.",
+    "profiles": [
+      "Safe",
+      "Gaming",
+      "Lean",
+      "Lite"
+    ],
+    "minBuild": 22000,
+    "restart": false,
+    "actions": [
+      {
+        "type": "registry",
+        "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "ShowSyncProviderNotifications",
+        "kind": "DWord",
+        "value": 0
+      }
+    ]
+  },
+  {
+    "id": "consumer-apps",
+    "title": "No automatic installs of promoted apps",
+    "why": "Windows stops adding promoted apps on its own. The policy value only counts on Enterprise and Education; the others work on every edition.",
+    "risk": "none",
+    "breaks": "Nothing.",
+    "profiles": [
+      "Safe",
+      "Gaming",
+      "Lean",
+      "Lite"
+    ],
+    "minBuild": 22000,
+    "restart": false,
+    "actions": [
+      {
+        "type": "registry",
+        "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SilentInstalledAppsEnabled",
+        "kind": "DWord",
+        "value": 0
+      },
+      {
+        "type": "registry",
+        "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "PreInstalledAppsEnabled",
+        "kind": "DWord",
+        "value": 0
+      },
+      {
+        "type": "registry",
+        "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "OemPreInstalledAppsEnabled",
+        "kind": "DWord",
+        "value": 0
+      },
+      {
+        "type": "registry",
+        "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+        "name": "DisableWindowsConsumerFeatures",
+        "kind": "DWord",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "search-web-results",
+    "title": "No Bing web results in Start search",
+    "why": "Start search shows only what is on the PC and typing is not sent to Bing.",
+    "risk": "low",
+    "breaks": "No web suggestions in Start.",
+    "profiles": [
+      "Safe",
+      "Gaming",
+      "Lean",
+      "Lite"
+    ],
+    "minBuild": 22000,
+    "restart": true,
+    "actions": [
+      {
+        "type": "registry",
+        "path": "HKCU\\Software\\Policies\\Microsoft\\Windows\\Explorer",
+        "name": "DisableSearchBoxSuggestions",
+        "kind": "DWord",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "search-highlights",
+    "title": "No pictures and news in the search box",
+    "why": "Turns off search highlights.",
+    "risk": "none",
+    "breaks": "Nothing.",
+    "profiles": [
+      "Safe",
+      "Gaming",
+      "Lean",
+      "Lite"
+    ],
+    "minBuild": 22000,
+    "restart": false,
+    "actions": [
+      {
+        "type": "registry",
+        "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings",
+        "name": "IsDynamicSearchBoxEnabled",
+        "kind": "DWord",
+        "value": 0
+      },
+      {
+        "type": "registry",
+        "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+        "name": "EnableDynamicContentInWSB",
+        "kind": "DWord",
+        "value": 0
+      }
+    ]
+  },
+  {
+    "id": "file-extensions",
+    "title": "Show file name extensions",
+    "why": "You can see that 'photo.jpg.exe' is a program. A safety gain.",
+    "risk": "none",
+    "breaks": "Renaming shows the extension; do not delete it.",
+    "profiles": [
+      "Safe",
+      "Gaming",
+      "Lean",
+      "Lite"
+    ],
+    "minBuild": 22000,
+    "restart": false,
+    "actions": [
+      {
+        "type": "registry",
+        "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "HideFileExt",
+        "kind": "DWord",
+        "value": 0
+      }
+    ]
+  },
+  {
+    "id": "taskbar-end-task",
+    "title": "'End task' in the taskbar right-click menu",
+    "why": "Close a frozen app without Task Manager.",
+    "risk": "none",
+    "breaks": "Unsaved work is lost if you click it.",
+    "profiles": [
+      "Safe",
+      "Gaming",
+      "Lean",
+      "Lite"
+    ],
+    "minBuild": 22631,
+    "restart": false,
+    "actions": [
+      {
+        "type": "registry",
+        "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings",
+        "name": "TaskbarEndTask",
+        "kind": "DWord",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "widgets-off",
+    "title": "Turn off Widgets",
+    "why": "Removes the Widgets button and its news feed, which keeps web processes in memory.",
+    "risk": "low",
+    "breaks": "No weather or widgets on the taskbar. Settings may show 'some settings are managed by your organization'.",
+    "profiles": [
+      "Lean",
+      "Lite"
+    ],
+    "minBuild": 22000,
+    "restart": true,
+    "actions": [
+      {
+        "type": "registry",
+        "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh",
+        "name": "AllowNewsAndInterests",
+        "kind": "DWord",
+        "value": 0
+      }
+    ]
+  },
+  {
+    "id": "recall-off",
+    "title": "Turn off Recall",
+    "why": "Windows may not take snapshots of your screen (Copilot+ PCs; does nothing elsewhere).",
+    "risk": "medium",
+    "breaks": "Recall is gone. Saved snapshots are deleted and undo cannot bring them back.",
+    "profiles": [
+      "Lean",
+      "Lite"
+    ],
+    "minBuild": 26100,
+    "restart": true,
+    "actions": [
+      {
+        "type": "registry",
+        "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+        "name": "AllowRecallEnablement",
+        "kind": "DWord",
+        "value": 0
+      },
+      {
+        "type": "registry",
+        "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+        "name": "DisableAIDataAnalysis",
+        "kind": "DWord",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "click-to-do-off",
+    "title": "Turn off Click to Do",
+    "why": "Removes the AI actions on screen content (Copilot+ PCs).",
+    "risk": "low",
+    "breaks": "No Click to Do.",
+    "profiles": [
+      "Lean",
+      "Lite"
+    ],
+    "minBuild": 26100,
+    "restart": true,
+    "actions": [
+      {
+        "type": "registry",
+        "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+        "name": "DisableClickToDo",
+        "kind": "DWord",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "app-ai-off",
+    "title": "No AI features in Notepad and Paint",
+    "why": "Both are plain editors again. The policies need a recent app version.",
+    "risk": "low",
+    "breaks": "No Writing tools in Notepad, no Cocreator, Image Creator or generative fill in Paint.",
+    "profiles": [
+      "Lean",
+      "Lite"
+    ],
+    "minBuild": 22621,
+    "restart": false,
+    "actions": [
+      {
+        "type": "registry",
+        "path": "HKLM\\SOFTWARE\\Policies\\WindowsNotepad",
+        "name": "DisableAIFeatures",
+        "kind": "DWord",
+        "value": 1
+      },
+      {
+        "type": "registry",
+        "path": "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
+        "name": "DisableCocreator",
+        "kind": "DWord",
+        "value": 1
+      },
+      {
+        "type": "registry",
+        "path": "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
+        "name": "DisableImageCreator",
+        "kind": "DWord",
+        "value": 1
+      },
+      {
+        "type": "registry",
+        "path": "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
+        "name": "DisableGenerativeFill",
+        "kind": "DWord",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "visual-effects",
+    "title": "Fewer animations and no transparency",
+    "why": "Lighter on weak PCs and feels faster; does not raise game speed.",
+    "risk": "low",
+    "breaks": "Windows looks plainer.",
+    "profiles": [
+      "Lean",
+      "Lite"
+    ],
+    "minBuild": 22000,
+    "restart": true,
+    "actions": [
+      {
+        "type": "registry",
+        "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects",
+        "name": "VisualFXSetting",
+        "kind": "DWord",
+        "value": 3
+      },
+      {
+        "type": "registry",
+        "path": "HKCU\\Control Panel\\Desktop\\WindowMetrics",
+        "name": "MinAnimate",
+        "kind": "String",
+        "value": "0"
+      },
+      {
+        "type": "registry",
+        "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "TaskbarAnimations",
+        "kind": "DWord",
+        "value": 0
+      },
+      {
+        "type": "registry",
+        "path": "HKCU\\Control Panel\\Desktop",
+        "name": "MenuShowDelay",
+        "kind": "String",
+        "value": "100"
+      },
+      {
+        "type": "registry",
+        "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+        "name": "EnableTransparency",
+        "kind": "DWord",
+        "value": 0
+      }
+    ]
+  },
+  {
+    "id": "classic-context-menu",
+    "title": "Full right-click menu at once",
+    "why": "Brings back the long context menu without 'Show more options'. Undocumented, may stop working after an update.",
+    "risk": "low",
+    "breaks": "The new compact menu is gone.",
+    "profiles": [],
+    "minBuild": 22000,
+    "restart": true,
+    "actions": [
+      {
+        "type": "registry",
+        "path": "HKCU\\Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32",
+        "name": "",
+        "kind": "String",
+        "value": ""
+      }
+    ]
+  }
 ]
