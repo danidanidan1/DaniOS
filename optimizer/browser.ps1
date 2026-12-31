@@ -4,7 +4,8 @@
 #   browser.ps1 -Install Chrome -RemoveEdge      ... and then uninstalls Edge (administrator)
 # Edge is only removed when Windows marks it as removable (for example in the European Union) and
 # another browser is really there. Nothing is forced. WebView2 always stays: other apps need it.
-# Exit code: 0 ok, 1 something failed, 2 bad arguments, 3 not an administrator, 4 Windows does not allow removing Edge
+# Exit code: 0 ok, 1 something failed, 2 bad arguments, 3 not an administrator, 4 Windows does not allow removing Edge,
+# 5 Edge has to be removed by hand in Settings (the page is opened)
 param([string]$Install = '', [switch]$RemoveEdge)
 # only modules that need an administrator to change: a normal program can write in the user's own module folder
 $env:PSModulePath = "$PSHOME\Modules;" + [Environment]::GetFolderPath('ProgramFiles') + '\WindowsPowerShell\Modules'
@@ -87,6 +88,11 @@ if ($sign.Status -ne 'Valid' -or $sign.SignerCertificate.Subject -notmatch 'O=Mi
 Write-Host 'Removing Microsoft Edge ...'
 $p = Start-Process -FilePath $setup -ArgumentList '--uninstall --msedge --channel=stable --system-level --verbose-logging' -PassThru
 if (-not $p.WaitForExit(300000)) { Write-Host 'The uninstaller is still open; finish it on the screen.'; exit 1 }
-if ($null -ne (Get-Edge)) { Write-Host "Edge is still there (code $($p.ExitCode)). Use Settings, Apps, Installed apps."; exit 1 }
+if ($null -ne (Get-Edge)) {
+    # its uninstaller often only listens to Settings. We do not trick it: the last click is yours.
+    Write-Host "The Edge uninstaller did not go on (code $($p.ExitCode)). Settings opens now: Installed apps, Microsoft Edge, the three dots, Uninstall."
+    Start-Process -FilePath (Join-Path ([Environment]::GetFolderPath('Windows')) 'explorer.exe') -ArgumentList 'ms-settings:appsfeatures'
+    exit 5
+}
 Write-Host 'Microsoft Edge was removed. You can get it back from https://www.microsoft.com/edge'
 exit 0
