@@ -20,7 +20,7 @@ use std::{
     time::Duration,
 };
 use windows::core::{w, HSTRING, PCWSTR};
-use windows::Win32::Foundation::{CloseHandle, GetLastError, ERROR_CANCELLED, HWND, WAIT_OBJECT_0};
+use windows::Win32::Foundation::{CloseHandle, GetLastError, ERROR_CANCELLED, ERROR_FILE_NOT_FOUND, ERROR_NO_MORE_ITEMS, ERROR_SUCCESS, HWND, WAIT_OBJECT_0, WIN32_ERROR};
 use windows::Win32::Security::{GetTokenInformation, TokenElevation, TokenElevationType, TOKEN_QUERY};
 use windows::Win32::System::Registry::{RegCloseKey, RegEnumKeyExW, RegEnumValueW, RegOpenKeyExW, HKEY, HKEY_CURRENT_USER, KEY_READ};
 use windows::Win32::Security::Cryptography::{BCryptGenRandom, BCRYPT_USE_SYSTEM_PREFERRED_RNG};
@@ -106,37 +106,54 @@ pub fn dangerous_variable(name: &str) -> bool {
 }
 
 /// Names of the values of a key of the current user, and of its keys one level down.
-fn user_names(key: &str, out: &mut Vec<String>, deeper: bool) {
+/// A missing key is fine; a key that cannot be read to its end is an error, never "nothing there".
+fn user_names(key: &str, out: &mut Vec<String>, deeper: bool) -> Result<(), String> {
+    let failed = |e: WIN32_ERROR| Err(format!("HKCU\\{key} ({})", e.0));
     unsafe {
         let mut h = HKEY::default();
-        if RegOpenKeyExW(HKEY_CURRENT_USER, &HSTRING::from(key), 0, KEY_READ, &mut h).is_err() {
-            return;
+        match RegOpenKeyExW(HKEY_CURRENT_USER, &HSTRING::from(key), 0, KEY_READ, &mut h) {
+            ERROR_SUCCESS => {}
+            ERROR_FILE_NOT_FOUND => return Ok(()),
+            e => return failed(e),
         }
+        let mut result = Ok(());
         let mut name = vec![0u16; 16384];
         for i in 0.. {
             let mut n = name.len() as u32;
-            if RegEnumValueW(h, i, windows::core::PWSTR(name.as_mut_ptr()), &mut n, None, None, None, None).is_err() {
-                break;
+            match RegEnumValueW(h, i, windows::core::PWSTR(name.as_mut_ptr()), &mut n, None, None, None, None) {
+                ERROR_SUCCESS => {}
+                ERROR_NO_MORE_ITEMS => break,
+                e => { result = failed(e); break; }
             }
             out.push(String::from_utf16_lossy(&name[..n as usize]));
         }
         for i in 0.. {
             let mut n = name.len() as u32;
-            if !deeper || RegEnumKeyExW(h, i, windows::core::PWSTR(name.as_mut_ptr()), &mut n, None, windows::core::PWSTR::null(), None, None).is_err() {
+            if !deeper || result.is_err() {
                 break;
             }
+            match RegEnumKeyExW(h, i, windows::core::PWSTR(name.as_mut_ptr()), &mut n, None, windows::core::PWSTR::null(), None, None) {
+                ERROR_SUCCESS => {}
+                ERROR_NO_MORE_ITEMS => break,
+                e => { result = failed(e); break; }
+            }
             let sub = format!("{key}\\{}", String::from_utf16_lossy(&name[..n as usize]));
-            user_names(&sub, out, false);
+            result = user_names(&sub, out, false);
         }
         let _ = RegCloseKey(h);
+        result
     }
 }
 
 /// The first dangerous variable an elevated PowerShell would get: from this process or the user's settings.
+/// If the settings cannot be read, their place is named instead: then nothing is started as administrator either.
 fn planted_variable() -> Option<String> {
     let mut names: Vec<String> = std::env::vars_os().map(|v| v.0.to_string_lossy().into_owned()).collect();
-    user_names("Environment", &mut names, false);
-    user_names("Volatile Environment", &mut names, true);
+    for (key, deeper) in [("Environment", false), ("Volatile Environment", true)] {
+        if let Err(place) = user_names(key, &mut names, deeper) {
+            return Some(place);
+        }
+    }
     names.into_iter().find(|n| dangerous_variable(n))
 }
 
@@ -597,6 +614,15 @@ mod tests {
 
     fn v(a: &[&str]) -> Vec<String> {
         a.iter().map(|s| s.to_string()).collect()
+    }
+
+    #[test]
+    fn unreadable_settings_are_an_error() {
+        let mut v = vec![];
+        assert!(user_names("No such key of DaniOS", &mut v, true).is_ok() && v.is_empty());
+        assert!(user_names("Environment", &mut v, false).is_ok());
+        // a key name longer than Windows allows cannot be opened, and that is not "missing"
+        assert!(user_names(&"x".repeat(300), &mut v, false).is_err());
     }
 
     #[test]
