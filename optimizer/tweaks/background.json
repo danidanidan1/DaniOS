@@ -2,9 +2,12 @@
   {
     "id": "delivery-optimization-peers",
     "title": "Windows Update does not upload to other PCs",
+    "title_ro": "Windows Update nu trimite către alte PC-uri",
     "why": "Updates download from Microsoft only; your connection is not used to send them to others. Updates stay on.",
+    "why_ro": "Actualizările se descarcă doar de la Microsoft; conexiunea ta nu e folosită ca să le trimită altora. Actualizările rămân pornite.",
     "risk": "low",
     "breaks": "Several PCs at home each download their own copy. Settings may show 'some settings are managed by your organization'.",
+    "breaks_ro": "Dacă ai mai multe PC-uri acasă, fiecare descarcă separat. În Setări poate apărea „unele setări sunt gestionate de organizația ta”.",
     "profiles": [
       "Safe",
       "Gaming",
@@ -26,9 +29,12 @@
   {
     "id": "edge-background",
     "title": "Edge does not stay running in the background",
+    "title_ro": "Edge nu mai rulează în fundal",
     "why": "Turns off Startup Boost and background mode. Frees memory when Edge is closed.",
+    "why_ro": "Oprește pornirea rapidă și modul de fundal. Eliberează memorie când Edge e închis.",
     "risk": "low",
     "breaks": "Edge opens a bit slower; web app notifications stop when it is closed.",
+    "breaks_ro": "Edge se deschide puțin mai greu; notificările aplicațiilor web se opresc când e închis.",
     "profiles": [
       "Lean",
       "Lite"
@@ -55,9 +61,12 @@
   {
     "id": "startup-delay",
     "title": "No artificial delay for startup programs",
+    "title_ro": "Fără întârziere artificială la programele de pornire",
     "why": "Explorer starts your startup programs sooner. Worth a few seconds after sign-in at most; undocumented value.",
+    "why_ro": "Explorer pornește mai repede programele de la pornire. Câștigi cel mult câteva secunde după conectare; valoare nedocumentată.",
     "risk": "low",
     "breaks": "Right after sign-in the PC can feel busier.",
+    "breaks_ro": "Imediat după conectare PC-ul poate părea mai ocupat.",
     "profiles": [
       "Lean",
       "Lite"
@@ -77,9 +86,12 @@
   {
     "id": "background-apps",
     "title": "Store apps may not run in the background",
+    "title_ro": "Aplicațiile din Store nu rulează în fundal",
     "why": "Saves memory on small PCs.",
+    "why_ro": "Economisește memorie pe PC-uri mici.",
     "risk": "medium",
     "breaks": "No notifications, alarms or live updates from Store apps while closed (mail, chat, clock).",
+    "breaks_ro": "Fără notificări, alarme sau actualizări de la aplicațiile din Store cât sunt închise (e-mail, chat, ceas).",
     "profiles": [
       "Lean",
       "Lite"
@@ -99,9 +111,12 @@
   {
     "id": "maps-service",
     "title": "Downloaded Maps service only on demand",
+    "title_ro": "Serviciul de hărți descărcate doar la nevoie",
     "why": "The service no longer starts by itself. Very small saving.",
+    "why_ro": "Serviciul nu mai pornește singur. Economie foarte mică.",
     "risk": "low",
     "breaks": "Offline maps update only when a map app asks.",
+    "breaks_ro": "Hărțile offline se actualizează doar când o aplicație de hărți cere.",
     "profiles": [
       "Lean",
       "Lite"

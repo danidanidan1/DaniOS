@@ -16,7 +16,7 @@ use windows::Win32::System::Com::*;
 
 fn demo(root: Option<std::path::PathBuf>, tweaks: &str, applied: bool) -> App {
     let mut a = App::new(0, root, false);
-    a.pc = Pc { windows: "Windows 11 Pro 25H2 (build 26200)".into(), ram_total: 15.8, ram_used: 4.6, processes: 143, cpu: "AMD Ryzen 5 4500 6-Core".into(), gpu: "NVIDIA GeForce RTX 3070".into() };
+    a.pc = Pc { windows: "Windows 11 Home 25H2 (build 26200)".into(), ram_total: 15.9, ram_used: 4.2, processes: 132, cpu: "Intel Core i5-10400".into(), gpu: "NVIDIA GeForce GTX 1650".into() };
     a.desk = Desk { installed: applied, autostart: applied, has_dist: true, look_now: 2, has_look: true, has_no_tasks: true, tasks_now: true, has_browser: true, elevated: false };
     a.restore = Some(false);
     if let Some(t) = data::tweaks(tweaks) {
@@ -45,7 +45,7 @@ pub fn all(dir: &Path) -> Result<()> {
             for (i, page) in PAGES.iter().enumerate() {
                 let mut a = demo(root.clone(), &tweaks, true);
                 a.page = *page;
-                a.drivers = Some("Every connected device has a working driver.\nAsking Windows Update for drivers ...\n  NVIDIA - Display - 32.0.15.6094, up to 650 MB\n  Realtek - Net - 10.68.615.2023, under 1 MB\nRun again with -Install as administrator to install them.\nGraphics card: NVIDIA GeForce RTX 3070, driver 32.0.15.6094. Newest game driver from NVIDIA".into());
+                a.drivers = Some("Every connected device has a working driver.\nAsking Windows Update for drivers ...\n  NVIDIA - Display - 32.0.15.6094, up to 650 MB\n  Realtek - Net - 10.68.615.2023, under 1 MB\nRun again with -Install as administrator to install them.\nGraphics card: NVIDIA GeForce GTX 1650, driver 32.0.15.6094. Newest game driver from NVIDIA".into());
                 a.iso = "D:\\Downloads\\Win11_25H2_English_x64.iso".into();
                 a.out = "D:\\Downloads\\DaniOS.iso".into();
                 let m = |ram: u32, p: u32| Json::parse(&format!("{{\"ramInUseMB\":{ram},\"processes\":{p},\"threads\":{},\"servicesRunning\":{},\"diskUsedGB\":41.2,\"idleCpuPercent\":1.5}}", p * 14, p / 2));
@@ -58,6 +58,11 @@ pub fn all(dir: &Path) -> Result<()> {
             }
             let mut a = demo(root.clone(), &tweaks, false);
             save("home-clean", &mut a)?;
+            a.blocked = true;
+            a.focus = Some(Act::Quit);
+            save("elevated", &mut a)?;
+            a.blocked = false;
+            a.focus = None;
             a.page = Page::Optimize;
             a.act(Act::Profile(3));
             a.focus = Some(Act::Profile(3));

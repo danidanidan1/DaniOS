@@ -129,7 +129,9 @@ impl Window {
                 }
             }
             VK_ESCAPE => {
-                if self.app.overlay.is_some() {
+                if self.app.blocked {
+                    self.app.act(Act::Quit);
+                } else if self.app.overlay.is_some() {
                     self.app.act(Act::Close);
                 } else if !self.app.search.is_empty() {
                     self.app.act(Act::ClearSearch);
@@ -296,8 +298,10 @@ fn language() {
 }
 
 fn main() -> Result<()> {
+    // started "as administrator": nothing is run at all, not even the test mode
+    let blocked = run::mode() == run::Mode::Blocked;
     // test mode: pictures of every page with made-up data, no window at all
-    if let Ok(dir) = std::env::var("DANI_TEST") {
+    if let Some(dir) = std::env::var_os("DANI_TEST").filter(|_| !blocked) {
         unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok()? };
         return shot::all(std::path::Path::new(&dir));
     }
@@ -332,8 +336,13 @@ fn main() -> Result<()> {
         // the title bar in the colour of the window (0x00BBGGRR)
         let caption = COLORREF(((ui::PANE[0] & 255) << 16) | (ui::PANE[0] & 0xFF00) | (ui::PANE[0] >> 16));
         let _ = DwmSetWindowAttribute(hwnd, DWMWA_CAPTION_COLOR, &caption as *const _ as _, 4);
-        let mut a = App::new(hwnd.0 as isize, run::find_root(), true);
-        a.start();
+        let mut a = if blocked { App::new(hwnd.0 as isize, None, false) } else { App::new(hwnd.0 as isize, run::find_root(), true) };
+        if blocked {
+            a.blocked = true;
+            a.focus = Some(Act::Quit);
+        } else {
+            a.start();
+        }
         let d2: ID2D1Factory = D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, None)?;
         WINDOW.with(|w| *w.borrow_mut() = Some(Window { app: a, d2, target: None, hits: vec![], reveal: false }));
         let _ = ShowWindow(hwnd, if unseen { SW_SHOWNOACTIVATE } else { SW_SHOW });

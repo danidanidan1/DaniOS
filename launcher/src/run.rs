@@ -1,6 +1,7 @@
 //! Runs the DaniOS scripts. This file is the security border of the launcher:
 //!
-//! * the launcher runs without administrator rights;
+//! * the launcher runs without administrator rights; started "as administrator" it runs nothing, and
+//!   on accounts where every program is elevated every script goes through the protected copy;
 //! * every word of a command is built here from checked values ([`Task::command`]);
 //! * the administrator side is one Windows PowerShell, by its full System32 path, whose code is passed
 //!   on the command line (nothing is read from a file a normal program could swap). It copies the
@@ -20,9 +21,11 @@ use std::{
 };
 use windows::core::{w, HSTRING, PCWSTR};
 use windows::Win32::Foundation::{CloseHandle, GetLastError, ERROR_CANCELLED, HWND, WAIT_OBJECT_0};
+use windows::Win32::Security::{GetTokenInformation, TokenElevation, TokenElevationType, TOKEN_QUERY};
+use windows::Win32::System::Registry::{RegCloseKey, RegEnumKeyExW, RegEnumValueW, RegOpenKeyExW, HKEY, HKEY_CURRENT_USER, KEY_READ};
 use windows::Win32::Security::Cryptography::{BCryptGenRandom, BCRYPT_USE_SYSTEM_PREFERRED_RNG};
 use windows::Win32::System::SystemInformation::GetSystemDirectoryW;
-use windows::Win32::System::Threading::{GetExitCodeProcess, WaitForSingleObject};
+use windows::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken, GetExitCodeProcess, WaitForSingleObject};
 use windows::Win32::UI::Shell::{ShellExecuteExW, SEE_MASK_NOASYNC, SEE_MASK_NOCLOSEPROCESS, SHELLEXECUTEINFOW};
 use windows::Win32::UI::WindowsAndMessaging::SW_HIDE;
 
@@ -48,6 +51,93 @@ pub fn find_root() -> Option<PathBuf> {
     let here = exe.parent()?;
     let found = [Some(here), here.parent()].into_iter().flatten().find(|d| d.join("optimizer\\DaniOS.ps1").is_file()).map(|d| d.to_path_buf());
     found
+}
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Mode {
+    /// no administrator rights: the usual case
+    Normal,
+    /// raised through UAC ("Run as administrator"): run nothing
+    Blocked,
+    /// built-in Administrator or UAC off: everything is elevated, so everything is verified first
+    AllProtected,
+}
+
+/// `kind` is TOKEN_ELEVATION_TYPE: 1 default, 2 full, 3 limited.
+pub fn classify(kind: i32, elevated: bool) -> Mode {
+    match (kind, elevated) {
+        (2, _) => Mode::Blocked,
+        (_, true) => Mode::AllProtected,
+        _ => Mode::Normal,
+    }
+}
+
+/// How this program was started. If Windows will not say, nothing is run.
+pub fn mode() -> Mode {
+    static MODE: std::sync::OnceLock<Mode> = std::sync::OnceLock::new();
+    *MODE.get_or_init(|| unsafe {
+        let mut token = Default::default();
+        if OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut token).is_err() {
+            return Mode::Blocked;
+        }
+        let (mut kind, mut up, mut n) = (0i32, 0u32, 0u32);
+        let a = GetTokenInformation(token, TokenElevationType, Some(&mut kind as *mut _ as _), 4, &mut n);
+        let b = GetTokenInformation(token, TokenElevation, Some(&mut up as *mut _ as _), 4, &mut n);
+        let _ = CloseHandle(token);
+        if a.is_err() || b.is_err() {
+            return Mode::Blocked;
+        }
+        classify(kind, up != 0)
+    })
+}
+
+/// Environment variables with which .NET loads other code into PowerShell before its first line.
+pub fn dangerous_variable(name: &str) -> bool {
+    let n = name.to_ascii_uppercase();
+    let profiler = n.contains("PROFIL");
+    n == "COR_ENABLE_PROFILING"
+        || n.starts_with("COR_PROFILER")
+        || n.starts_with("CORECLR_") && profiler
+        || n.starts_with("DOTNET_") && profiler && !n.contains("OPTOUT")
+        || n == "DOTNET_STARTUP_HOOKS"
+        || n.starts_with("APPDOMAIN_MANAGER_")
+        || n == "DEVPATH"
+        || n.starts_with("COMPLUS_") && (profiler || ["VERSION", "INSTALLROOT", "DEFAULTVERSION", "BUILDFLAVOR", "CONFIG", "ACTIVATION"].iter().any(|x| n.contains(x)))
+}
+
+/// Names of the values of a key of the current user, and of its keys one level down.
+fn user_names(key: &str, out: &mut Vec<String>, deeper: bool) {
+    unsafe {
+        let mut h = HKEY::default();
+        if RegOpenKeyExW(HKEY_CURRENT_USER, &HSTRING::from(key), 0, KEY_READ, &mut h).is_err() {
+            return;
+        }
+        let mut name = vec![0u16; 16384];
+        for i in 0.. {
+            let mut n = name.len() as u32;
+            if RegEnumValueW(h, i, windows::core::PWSTR(name.as_mut_ptr()), &mut n, None, None, None, None).is_err() {
+                break;
+            }
+            out.push(String::from_utf16_lossy(&name[..n as usize]));
+        }
+        for i in 0.. {
+            let mut n = name.len() as u32;
+            if !deeper || RegEnumKeyExW(h, i, windows::core::PWSTR(name.as_mut_ptr()), &mut n, None, windows::core::PWSTR::null(), None, None).is_err() {
+                break;
+            }
+            let sub = format!("{key}\\{}", String::from_utf16_lossy(&name[..n as usize]));
+            user_names(&sub, out, false);
+        }
+        let _ = RegCloseKey(h);
+    }
+}
+
+/// The first dangerous variable an elevated PowerShell would get: from this process or the user's settings.
+fn planted_variable() -> Option<String> {
+    let mut names: Vec<String> = std::env::vars_os().map(|v| v.0.to_string_lossy().into_owned()).collect();
+    user_names("Environment", &mut names, false);
+    user_names("Volatile Environment", &mut names, true);
+    names.into_iter().find(|n| dangerous_variable(n))
 }
 
 /// What a script is asked to do. Only these exist.
@@ -355,6 +445,14 @@ pub fn iso_blocked(root: &Path) -> bool {
 
 /// Runs a task and calls `show` with all the output so far whenever there is more. Blocks.
 pub fn run(root: &Path, task: &Task, hwnd: isize, show: &mut dyn FnMut(&str)) -> End {
+    let mode = mode();
+    if mode == Mode::Blocked {
+        return End::Error(crate::words::t(crate::words::START_NORMALLY).to_string());
+    }
+    // the desktop's own programs are per user and are never started with administrator rights
+    if mode == Mode::AllProtected && matches!(task, Task::Look(_) | Task::DesktopInstall { .. } | Task::DesktopRemove) {
+        return End::Error(crate::words::t(crate::words::ELEVATED_ALWAYS).to_string());
+    }
     if let Task::Look(look) = task {
         let Some(name) = LOOKS.get(*look) else { return End::Error("bad look".into()) };
         let exe = crate::sys::desktop_dir().join("DaniMixer.exe");
@@ -370,7 +468,7 @@ pub fn run(root: &Path, task: &Task, hwnd: isize, show: &mut dyn FnMut(&str)) ->
         Ok(c) => c,
         Err(e) => return End::Error(e),
     };
-    if task.needs_admin() {
+    if task.needs_admin() || mode == Mode::AllProtected {
         elevated(root, script, &args, hwnd, show)
     } else {
         normal(root, script, &args, show)
@@ -460,6 +558,10 @@ fn elevated(root: &Path, script: &str, args: &[String], hwnd: isize, show: &mut 
         nShow: SW_HIDE.0,
         ..Default::default()
     };
+    // checked last, right before the elevated PowerShell starts
+    if let Some(name) = planted_variable() {
+        return End::Error(format!("{} {name}", crate::words::t(crate::words::VARIABLE_REFUSED)));
+    }
     unsafe {
         if let Err(e) = ShellExecuteExW(&mut info) {
             let last = GetLastError();
@@ -495,6 +597,28 @@ mod tests {
 
     fn v(a: &[&str]) -> Vec<String> {
         a.iter().map(|s| s.to_string()).collect()
+    }
+
+    #[test]
+    fn who_started_the_launcher() {
+        assert_eq!(classify(1, false), Mode::Normal);
+        assert_eq!(classify(3, false), Mode::Normal);
+        assert_eq!(classify(2, true), Mode::Blocked);
+        assert_eq!(classify(1, true), Mode::AllProtected);
+    }
+
+    #[test]
+    fn dangerous_variables_block() {
+        for n in ["COR_ENABLE_PROFILING", "cor_profiler", "COR_PROFILER_PATH", "Cor_Profiler_Path_64", "CORECLR_ENABLE_PROFILING", "CORECLR_PROFILER_PATH", "DOTNET_STARTUP_HOOKS", "APPDOMAIN_MANAGER_ASM", "appdomain_manager_type", "DEVPATH", "COMPlus_Version", "complus_InstallRoot", "COMPlus_DefaultVersion"] {
+            assert!(dangerous_variable(n), "{n}");
+        }
+    }
+
+    #[test]
+    fn harmless_variables_do_not_block() {
+        for n in ["DOTNET_CLI_TELEMETRY_OPTOUT", "DOTNET_ROOT", "DOTNET_SKIP_FIRST_TIME_EXPERIENCE", "DOTNET_NOLOGO", "CORECLR_SOMETHING", "COMPlus_gcServer", "PATH", "TEMP", "CORPNET", "MY_DEVPATH", "APPDATA"] {
+            assert!(!dangerous_variable(n), "{n}");
+        }
     }
 
     #[test]

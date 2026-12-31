@@ -9,7 +9,7 @@ use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
 use windows::Win32::System::Com::*;
 use windows::Win32::UI::Shell::Common::COMDLG_FILTERSPEC;
 use windows::Win32::UI::Shell::*;
-use windows::Win32::UI::WindowsAndMessaging::{PostMessageW, SW_SHOWNORMAL, WM_APP};
+use windows::Win32::UI::WindowsAndMessaging::{PostMessageW, SW_SHOWNORMAL, WM_APP, WM_CLOSE};
 
 pub const MESSAGE: u32 = WM_APP + 1;
 /// The only web pages the launcher opens (the same as in drivers.ps1).
@@ -58,6 +58,7 @@ pub enum Act {
     IsoProfile(usize),
     IsoCheck,
     Measure(bool),
+    Quit,
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -123,6 +124,8 @@ pub struct App {
     pub hwnd: isize,
     /// false in the test mode: nothing is started
     pub live: bool,
+    /// started "as administrator": only says so, runs nothing
+    pub blocked: bool,
     pub page: Page,
     pub scroll: [f32; 6],
     pub over: f32,
@@ -172,6 +175,7 @@ impl App {
             root,
             hwnd,
             live,
+            blocked: false,
             page: Page::Home,
             scroll: [0.0; 6],
             over: 0.0,
@@ -277,7 +281,12 @@ impl App {
                 if let Some(end) = m.end {
                     match data::tweaks(&m.text) {
                         Some(t) => self.set_tweaks(t),
-                        None => self.list_error = Some(format!("{end:?}\n{}", m.text)),
+                        None => {
+                            self.list_error = Some(match end {
+                                End::Error(e) => e,
+                                _ => m.text,
+                            })
+                        }
                     }
                 }
             }
@@ -397,7 +406,7 @@ impl App {
 
     pub fn shown(&self, x: &Tweak) -> bool {
         let q = plain(&self.search);
-        q.is_empty() || [&x.title, &x.why, &x.breaks, &x.id].iter().any(|s| plain(s).contains(&q))
+        q.is_empty() || [x.title.as_str(), x.title(), x.why(), x.breaks(), x.id.as_str()].iter().any(|s| plain(s).contains(&q))
     }
 
     pub fn open_changes(&self) -> usize {
@@ -585,6 +594,9 @@ impl App {
                     self.job(Job::Measure, Task::Measure { out });
                 }
             }
+            Act::Quit => unsafe {
+                let _ = PostMessageW(HWND(self.hwnd as _), WM_CLOSE, WPARAM(0), LPARAM(0));
+            },
             Act::Profile(_) => {}
         }
     }

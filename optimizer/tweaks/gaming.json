@@ -2,9 +2,12 @@
   {
     "id": "game-mode",
     "title": "Game Mode on",
+    "title_ro": "Modul joc pornit",
     "why": "Windows gives the game priority over background work. It is on by default; this only matters if it was switched off.",
+    "why_ro": "Windows dă prioritate jocului față de treburile din fundal. E pornit din fabrică; contează doar dacă fusese oprit.",
     "risk": "none",
     "breaks": "Rarely a game stutters with Game Mode; switch it off then.",
+    "breaks_ro": "Rar, un joc se poticnește cu Modul joc; atunci îl oprești.",
     "profiles": [
       "Gaming",
       "Lite"
@@ -24,9 +27,12 @@
   {
     "id": "game-background-recording",
     "title": "No background game recording",
+    "title_ro": "Fără înregistrare a jocului în fundal",
     "why": "The Game Bar stops recording all the time 'just in case'. Saves GPU, disk and memory if it was on.",
+    "why_ro": "Bara de joc nu mai înregistrează tot timpul „pentru orice eventualitate”. Economisește placă video, disc și memorie dacă era pornită.",
     "risk": "none",
     "breaks": "Win+Alt+G (save the last moments) does not work.",
+    "breaks_ro": "Win+Alt+G (salvează ultimele momente) nu mai merge.",
     "profiles": [
       "Gaming",
       "Lite"
@@ -46,9 +52,12 @@
   {
     "id": "gpu-scheduling",
     "title": "Hardware-accelerated GPU scheduling on",
+    "title_ro": "Programare GPU accelerată hardware pornită",
     "why": "The graphics card manages its own queue. Needed for some frame generation; the speed gain depends on card and driver and can be zero.",
+    "why_ro": "Placa video își gestionează singură coada. E cerută de unele generări de cadre; câștigul de viteză depinde de placă și driver și poate fi zero.",
     "risk": "low",
     "breaks": "With old drivers some games or capture tools misbehave.",
+    "breaks_ro": "Cu drivere vechi, unele jocuri sau programe de captură se pot comporta ciudat.",
     "profiles": [
       "Gaming",
       "Lite"
@@ -68,9 +77,12 @@
   {
     "id": "accessibility-shortcuts",
     "title": "No Sticky Keys pop-up in games",
+    "title_ro": "Fără fereastra Taste adezive în jocuri",
     "why": "Pressing Shift five times or holding it no longer interrupts a game.",
+    "why_ro": "Apăsarea de cinci ori pe Shift sau ținerea lui apăsată nu mai întrerupe jocul.",
     "risk": "low",
     "breaks": "The keyboard shortcuts that switch on Sticky, Toggle and Filter Keys are off; Settings still works.",
+    "breaks_ro": "Scurtăturile care pornesc tastele adezive, de comutare și de filtrare sunt oprite; din Setări merg în continuare.",
     "profiles": [
       "Gaming",
       "Lite"
@@ -104,9 +116,12 @@
   {
     "id": "game-capture-off",
     "title": "Turn off Game Bar capture completely",
+    "title_ro": "Oprește complet captura din Bara de joc",
     "why": "No recording or screenshot machinery behind games.",
+    "why_ro": "Nimic de înregistrare sau capturi de ecran în spatele jocurilor.",
     "risk": "low",
     "breaks": "No recording or screenshots with the Game Bar.",
+    "breaks_ro": "Fără înregistrări sau capturi de ecran cu Bara de joc.",
     "profiles": [],
     "minBuild": 22000,
     "restart": false,
@@ -130,9 +145,12 @@
   {
     "id": "mouse-acceleration-off",
     "title": "Turn off mouse acceleration",
+    "title_ro": "Oprește accelerația mouse-ului",
     "why": "The pointer moves the same distance for the same hand movement. A matter of taste.",
+    "why_ro": "Cursorul merge aceeași distanță la aceeași mișcare a mâinii. Ține de gust.",
     "risk": "low",
     "breaks": "The mouse feels different.",
+    "breaks_ro": "Mouse-ul se simte altfel.",
     "profiles": [],
     "minBuild": 22000,
     "restart": true,
@@ -163,9 +181,12 @@
   {
     "id": "high-performance-plan",
     "title": "High performance power plan",
+    "title_ro": "Plan de alimentare de înaltă performanță",
     "why": "The processor does not slow down to save power. Little or no gain on modern desktops.",
+    "why_ro": "Procesorul nu mai încetinește ca să economisească curent. Câștig mic sau zero pe PC-urile moderne.",
     "risk": "medium",
     "breaks": "More heat, noise and power use; bad on battery. Not present on many laptops.",
+    "breaks_ro": "Mai multă căldură, zgomot și consum; rău pe baterie. Lipsește pe multe laptopuri.",
     "profiles": [],
     "minBuild": 22000,
     "restart": false,

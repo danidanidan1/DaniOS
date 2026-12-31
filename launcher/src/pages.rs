@@ -10,6 +10,14 @@ const ICONS: [&str; 6] = ["\u{E80F}", "\u{E9F5}", "\u{E7F4}", "\u{E950}", "\u{E9
 const NAMES: [w::Two; 6] = [w::HOME, w::OPTIMIZE, w::DESKTOP, w::DRIVERS, w::ISO, w::UNDO];
 const PAD: f32 = 24.0;
 
+fn elevated_text() -> w::Two {
+    if crate::run::mode() == crate::run::Mode::AllProtected {
+        w::ELEVATED_ALWAYS
+    } else {
+        w::ELEVATED
+    }
+}
+
 fn profile_name(p: &str) -> String {
     data::PROFILES.iter().position(|x| *x == p).map(|i| t(w::PROFILE_NAMES[i]).to_string()).unwrap_or_else(|| p.to_string())
 }
@@ -18,6 +26,10 @@ fn profile_name(p: &str) -> String {
 pub fn draw(a: &mut App, g: &Gfx, width: f32, height: f32) -> Vec<Hit> {
     let mut ui = Ui { g, hits: vec![], hover: a.hover.clone(), focus: a.focus.clone(), clip: None };
     g.background(width, height);
+    if a.blocked {
+        blocked(&mut ui, width, height);
+        return ui.hits;
+    }
     let nav = if width < 960.0 { 184.0 } else { 212.0 };
     sidebar(a, &mut ui, nav, height);
     let footer = if a.page == Page::Optimize { 66.0 } else { 0.0 };
@@ -49,6 +61,23 @@ pub fn draw(a: &mut App, g: &Gfx, width: f32, height: f32) -> Vec<Hit> {
         overlay(a, &mut ui, width, height);
     }
     ui.hits
+}
+
+/// Started "as administrator": nothing runs, the window only says how to start it.
+fn blocked(ui: &mut Ui, width: f32, height: f32) {
+    let g = ui.g;
+    let cw = (width - 48.0).min(520.0);
+    let inner = cw - 48.0;
+    let th = g.para(t(w::START_NORMALLY), F::Title, 0.0, 0.0, inner, TEXT, false);
+    let bh = g.para(t(w::START_NORMALLY_SUB), F::Body, 0.0, 0.0, inner, MIST, false);
+    let ch = 24.0 + th + 12.0 + bh + 24.0 + 36.0 + 22.0;
+    let (x, y) = ((width - cw) / 2.0, ((height - ch) / 2.0).max(8.0));
+    ui.card(r(x, y, cw, ch));
+    g.para(t(w::START_NORMALLY), F::Title, x + 24.0, y + 24.0, inner, TEXT, true);
+    g.para(t(w::START_NORMALLY_SUB), F::Body, x + 24.0, y + 36.0 + th, inner, MIST, true);
+    let label = t(w::CLOSE);
+    let bw = ui.button_width(label).max(120.0);
+    ui.button(r(x + cw - 24.0 - bw, y + ch - 58.0, bw, 36.0), label, Act::Quit, Kind::Primary, true);
 }
 
 fn scrollbar(g: &Gfx, view: R, at: f32, over: f32) {
@@ -219,18 +248,18 @@ fn risk(x: &Tweak) -> (&'static str, u32) {
 fn tweak_row(ui: &mut Ui, x: f32, y: f32, width: f32, tw: &Tweak, i: usize, on: bool, seen: R) -> f32 {
     let g = ui.g;
     let inner = width - 92.0;
-    let breaks = format!("{}: {}", t(w::MAY_BREAK), tw.breaks);
-    let h1 = g.para(&tw.title, F::Bold, 0.0, 0.0, inner, TEXT, false);
-    let h2 = g.para(&tw.why, F::Body, 0.0, 0.0, inner, MIST, false);
+    let breaks = format!("{}: {}", t(w::MAY_BREAK), tw.breaks());
+    let h1 = g.para(tw.title(), F::Bold, 0.0, 0.0, inner, TEXT, false);
+    let h2 = g.para(tw.why(), F::Body, 0.0, 0.0, inner, MIST, false);
     let h3 = g.para(&breaks, F::Small, 0.0, 0.0, inner, MIST, false);
     let h = 12.0 + h1 + 4.0 + h2 + 4.0 + h3 + 8.0 + 20.0 + 10.0;
     let act = Act::Toggle(i);
     if y + h >= seen.y && y <= seen.bottom() {
         ui.card(r(x, y, width, h));
         let mut cy = y + 12.0;
-        g.para(&tw.title, F::Bold, x + 16.0, cy, inner, TEXT, true);
+        g.para(tw.title(), F::Bold, x + 16.0, cy, inner, TEXT, true);
         cy += h1 + 4.0;
-        g.para(&tw.why, F::Body, x + 16.0, cy, inner, MIST, true);
+        g.para(tw.why(), F::Body, x + 16.0, cy, inner, MIST, true);
         cy += h2 + 4.0;
         g.para(&breaks, F::Small, x + 16.0, cy, inner, MIST, true);
         cy += h3 + 8.0;
@@ -318,7 +347,7 @@ fn optimize(a: &App, ui: &mut Ui, x: f32, y: f32, width: f32, view: R) -> f32 {
         ui.hit(c, Act::ClearSearch);
     }
     y += 46.0;
-    if !t(w::ENGLISH_ONLY).is_empty() {
+    if w::ro() && tweaks.iter().any(|x| x.ro.iter().any(|s| s.is_empty())) {
         y += g.para(t(w::ENGLISH_ONLY), F::Small, x, y, width, MIST, true) + 6.0;
     }
     let mut group = "";
@@ -395,7 +424,7 @@ fn desktop(a: &App, ui: &mut Ui, x: f32, y: f32, width: f32) -> f32 {
     }
     y += 8.0;
     if d.elevated {
-        y += g.para(t(w::ELEVATED), F::Body, x, y, width, WARN, true) + 10.0;
+        y += g.para(t(elevated_text()), F::Body, x, y, width, WARN, true) + 10.0;
     } else if !d.has_dist && a.root.is_some() {
         y += g.para(t(w::NO_DIST), F::Body, x, y, width, WARN, true) + 10.0;
     }
@@ -554,8 +583,8 @@ fn body(a: &App, ui: &mut Ui, x: f32, y: f32, width: f32) -> f32 {
                 say(&mut y, t(w::MEDIUM_SWITCH), F::Head, WARN);
                 for (i, tw) in &medium {
                     let top = y;
-                    let h1 = g.para(&tw.title, F::Bold, x, y, width - 56.0, TEXT, true);
-                    let h2 = g.para(&format!("{}: {}", t(w::MAY_BREAK), tw.breaks), F::Small, x, y + h1 + 2.0, width - 56.0, MIST, true);
+                    let h1 = g.para(tw.title(), F::Bold, x, y, width - 56.0, TEXT, true);
+                    let h2 = g.para(&format!("{}: {}", t(w::MAY_BREAK), tw.breaks()), F::Small, x, y + h1 + 2.0, width - 56.0, MIST, true);
                     ui.switch(x + width - 42.0, top + 2.0, a.on.get(*i) == Some(&true), Act::Toggle(*i));
                     y += h1 + 2.0 + h2 + 12.0;
                 }
@@ -584,7 +613,7 @@ fn body(a: &App, ui: &mut Ui, x: f32, y: f32, width: f32) -> f32 {
                 say(&mut y, &w::changes(changes), F::Bold, TEXT);
             }
             if id.is_none() && a.desk.installed {
-                say(&mut y, t(if a.desk.elevated { w::ELEVATED } else { w::CONFIRM_UNDO_DESK }), F::Body, TEXT);
+                say(&mut y, t(if a.desk.elevated { elevated_text() } else { w::CONFIRM_UNDO_DESK }), F::Body, TEXT);
             }
         }
         Some(Overlay::Ask(Ask::Remove)) => say(&mut y, t(w::CONFIRM_REMOVE_SUB), F::Body, MIST),
@@ -601,14 +630,14 @@ fn body(a: &App, ui: &mut Ui, x: f32, y: f32, width: f32) -> f32 {
             say(&mut y, &format!("{}\n\u{2192} {}", a.iso, a.out), F::Body, TEXT);
             say(&mut y, &format!("{}, {}", EDITIONS[a.edition.min(EDITIONS.len() - 1)], t(w::PROFILE_NAMES[a.iso_profile])), F::Bold, TEXT);
         }
-        Some(Overlay::Preview(p)) => preview(p, &mut y, g, x, width),
+        Some(Overlay::Preview(p)) => preview(p, a.tweaks.as_deref().unwrap_or_default(), &mut y, g, x, width),
         Some(Overlay::Progress(p)) => progress(p, ui, &mut y, x, width),
         None => {}
     }
     y - start
 }
 
-fn preview(p: &Preview, y: &mut f32, g: &Gfx, x: f32, width: f32) {
+fn preview(p: &Preview, tweaks: &[Tweak], y: &mut f32, g: &Gfx, x: f32, width: f32) {
     let mut say = |s: &str, f: F, c: u32, gap: f32| *y += g.para(s, f, x, *y, width, c, true) + gap;
     if p.total == 0 {
         say(t(w::PREVIEW_NONE), F::Body, GOOD, 8.0);
@@ -616,8 +645,10 @@ fn preview(p: &Preview, y: &mut f32, g: &Gfx, x: f32, width: f32) {
         say(&format!("{} {}", w::changes(p.total), t(w::PREVIEW_WOULD)), F::Head, TEXT, 12.0);
     }
     for plan in &p.plans {
-        say(&format!("{}  ({})", plan.title, plan.changes.len()), F::Bold, TEXT, 2.0);
-        say(&format!("{}: {}", t(w::MAY_BREAK), plan.breaks), F::Small, MIST, 2.0);
+        // the script prints English; its title finds the Romanian texts
+        let known = tweaks.iter().find(|x| x.title == plan.title);
+        say(&format!("{}  ({})", known.map(|x| x.title()).unwrap_or(&plan.title), plan.changes.len()), F::Bold, TEXT, 2.0);
+        say(&format!("{}: {}", t(w::MAY_BREAK), known.map(|x| x.breaks()).unwrap_or(&plan.breaks)), F::Small, MIST, 2.0);
         for c in &plan.changes {
             say(c, F::Small, ACCENT, 1.0);
         }

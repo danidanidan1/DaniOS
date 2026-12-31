@@ -77,8 +77,8 @@ try {
     Write-Host '== sources'
     foreach ($f in @(Get-ChildItem $opt -Recurse -Include *.ps1, *.json)) {
         $bytes = [IO.File]::ReadAllBytes($f.FullName)
-        Check "ASCII only: $($f.Name)" (@($bytes | Where-Object { $_ -gt 127 }).Count -eq 0)
         if ($f.Extension -eq '.ps1') {
+            Check "ASCII only: $($f.Name)" (@($bytes | Where-Object { $_ -gt 127 }).Count -eq 0)
             $errors = $null
             [void][Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$null, [ref]$errors)
             Check "parses: $($f.Name)" (@($errors).Count -eq 0)
@@ -96,6 +96,10 @@ try {
             Check "schema $($f.Name) $(Get-Prop $t 'id' '?'): $($e -join '; ')" ($e.Count -eq 0)
             $ids += $t.id
         }
+    }
+    foreach ($t in @(Get-Tweaks (Join-Path $opt 'tweaks'))) {
+        $missing = @('title_ro', 'why_ro', 'breaks_ro' | Where-Object { -not [string](Get-Prop $t $_ '') })
+        Check "Romanian texts: $($t.id) $($missing -join ', ')" ($missing.Count -eq 0)
     }
     Check 'no duplicate ids' (@($ids | Group-Object | Where-Object { $_.Count -gt 1 }).Count -eq 0)
     $tweaks = @(Get-Tweaks (Join-Path $opt 'tweaks'))
@@ -143,6 +147,8 @@ try {
     $r = Run @('-List', '-Json')
     $parsed = ConvertFrom-Json -InputObject $r.out
     Check '-List -Json is valid JSON with all tweaks' ($r.code -eq 0 -and @($parsed).Count -eq $tweaks.Count)
+    $same = @($parsed | Where-Object { $p = $_; $t = @($tweaks | Where-Object { $_.id -eq $p.id })[0]; $p.title_ro -ceq $t.title_ro -and $p.why_ro -ceq $t.why_ro -and $p.breaks_ro -ceq $t.breaks_ro })
+    Check '-List -Json passes the Romanian texts on unharmed' ($same.Count -eq $tweaks.Count -and $r.out -match '\\u0219' -and $r.out -notmatch '[^\x00-\x7F]')
 
     Write-Host '== apply and undo: every type, new and existing values, missing keys'
     Reset-Key

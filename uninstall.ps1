@@ -35,7 +35,7 @@ $files += @(Get-ChildItem -LiteralPath $dest -File -Filter '*.new' | Where-Objec
 $files += @(Get-ChildItem -LiteralPath $dest -File -Filter 'lock-*.png' | Where-Object { $_.Name -ne 'lock-before.png' } | ForEach-Object { $_.Name })
 # the note about the old wallpaper (and our picture, still in use otherwise) goes only after the old one is back
 if ($wallBack) {
-    $files += 'wallpaper-before.txt'
+    $files += 'wallpaper-before.txt', 'mode-before.txt'
     $files += @(Get-ChildItem -LiteralPath $dest -File -Filter 'desktop-*.png' | ForEach-Object { $_.Name })
 }
 # the Start menu entry, if it is ours

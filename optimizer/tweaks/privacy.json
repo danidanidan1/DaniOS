@@ -2,9 +2,12 @@
   {
     "id": "telemetry-required",
     "title": "Send only required diagnostic data",
+    "title_ro": "Trimite doar datele de diagnostic obligatorii",
     "why": "Turns off the optional diagnostic data (app use, browsing history in Microsoft apps). Required data is still sent; Home and Pro cannot send none.",
+    "why_ro": "Oprește datele de diagnostic opționale (folosirea aplicațiilor, istoricul de navigare în aplicațiile Microsoft). Cele obligatorii se trimit în continuare; Home și Pro nu pot să nu trimită nimic.",
     "risk": "low",
     "breaks": "Windows Insider builds need optional data. Settings may show 'some settings are managed by your organization'.",
+    "breaks_ro": "Versiunile Windows Insider cer datele opționale. În Setări poate apărea „unele setări sunt gestionate de organizația ta”.",
     "profiles": [
       "Safe",
       "Gaming",
@@ -29,9 +32,12 @@
   {
     "id": "advertising-id",
     "title": "Turn off the advertising ID",
+    "title_ro": "Oprește ID-ul de publicitate",
     "why": "Apps can no longer use one ID to show you targeted ads. The number of ads stays the same.",
+    "why_ro": "Aplicațiile nu mai pot folosi un ID comun ca să îți arate reclame țintite. Numărul reclamelor rămâne același.",
     "risk": "none",
     "breaks": "Nothing.",
+    "breaks_ro": "Nimic.",
     "profiles": [
       "Safe",
       "Gaming",
@@ -53,9 +59,12 @@
   {
     "id": "tailored-experiences",
     "title": "No tips and ads based on your diagnostic data",
+    "title_ro": "Fără sfaturi și reclame pe baza datelor de diagnostic",
     "why": "Microsoft may not use diagnostic data to personalise suggestions.",
+    "why_ro": "Microsoft nu mai poate folosi datele de diagnostic ca să personalizeze sugestiile.",
     "risk": "none",
     "breaks": "Nothing.",
+    "breaks_ro": "Nimic.",
     "profiles": [
       "Safe",
       "Gaming",
@@ -77,9 +86,12 @@
   {
     "id": "feedback-prompts",
     "title": "Do not ask for feedback",
+    "title_ro": "Nu mai cere păreri",
     "why": "Stops the 'rate Windows' pop-ups.",
+    "why_ro": "Oprește ferestrele „evaluează Windows”.",
     "risk": "none",
     "breaks": "You can still send feedback yourself. Settings may show 'some settings are managed by your organization'.",
+    "breaks_ro": "Poți trimite în continuare păreri din proprie inițiativă. În Setări poate apărea „unele setări sunt gestionate de organizația ta”.",
     "profiles": [
       "Safe",
       "Gaming",
@@ -108,9 +120,12 @@
   {
     "id": "activity-history",
     "title": "Do not record or upload activity history",
+    "title_ro": "Nu înregistra și nu încărca istoricul activității",
     "why": "Windows stops keeping a list of what you opened for sync with your account.",
+    "why_ro": "Windows nu mai ține o listă cu ce ai deschis pentru sincronizare cu contul.",
     "risk": "low",
     "breaks": "'Pick up where you left off' across devices. Settings may show 'some settings are managed by your organization'.",
+    "breaks_ro": "„Continuă de unde ai rămas” între dispozitive nu mai merge. În Setări poate apărea „unele setări sunt gestionate de organizația ta”.",
     "profiles": [
       "Safe",
       "Gaming",
@@ -146,9 +161,12 @@
   {
     "id": "typing-personalization",
     "title": "Do not collect typing and handwriting samples",
+    "title_ro": "Nu colecta mostre de tastare și scris de mână",
     "why": "Stops the personal dictionary built from what you type and write.",
+    "why_ro": "Oprește dicționarul personal construit din ce tastezi și scrii.",
     "risk": "low",
     "breaks": "Text and handwriting suggestions learn less about your words.",
+    "breaks_ro": "Sugestiile de text și de scris de mână învață mai puțin din cuvintele tale.",
     "profiles": [
       "Safe",
       "Gaming",
@@ -191,9 +209,12 @@
   {
     "id": "language-list-web",
     "title": "Do not share your language list with websites",
+    "title_ro": "Nu da site-urilor lista ta de limbi",
     "why": "Websites can no longer read your Windows language list to identify you.",
+    "why_ro": "Site-urile nu mai pot citi lista de limbi din Windows ca să te identifice.",
     "risk": "low",
     "breaks": "A few sites may show the wrong language.",
+    "breaks_ro": "Câteva site-uri pot apărea în limba greșită.",
     "profiles": [
       "Safe",
       "Gaming",
@@ -215,9 +236,12 @@
   {
     "id": "diagnostic-tasks",
     "title": "Disable the statistics and feedback tasks",
+    "title_ro": "Dezactivează activitățile de statistici și feedback",
     "why": "Turns off the scheduled tasks for usage statistics, feedback campaigns and the disk data report. Disk failure warnings stay on. Small effect.",
+    "why_ro": "Oprește activitățile programate pentru statistici de folosire, campanii de feedback și raportul despre discuri. Avertismentele de disc defect rămân. Efect mic.",
     "risk": "none",
     "breaks": "Nothing.",
+    "breaks_ro": "Nimic.",
     "profiles": [
       "Safe",
       "Gaming",
@@ -269,9 +293,12 @@
   {
     "id": "edge-personalization",
     "title": "Edge: no browsing data for ads and no recommendations",
+    "title_ro": "Edge: fără date de navigare pentru reclame și fără recomandări",
     "why": "Edge stops using your history for ads and stops promoting its own features.",
+    "why_ro": "Edge nu mai folosește istoricul tău pentru reclame și nu își mai promovează funcțiile.",
     "risk": "low",
     "breaks": "Edge says it is managed by your organization.",
+    "breaks_ro": "Edge spune că e gestionat de organizația ta.",
     "profiles": [
       "Safe",
       "Gaming",
@@ -307,9 +334,12 @@
   {
     "id": "cloud-search",
     "title": "Search does not look into your online accounts",
+    "title_ro": "Căutarea nu se uită în conturile tale online",
     "why": "Start search stops querying your Microsoft, work or school account.",
+    "why_ro": "Căutarea din Start nu mai interoghează contul Microsoft, de serviciu sau de școală.",
     "risk": "low",
     "breaks": "Start search no longer finds OneDrive or Outlook items.",
+    "breaks_ro": "Căutarea din Start nu mai găsește elemente din OneDrive sau Outlook.",
     "profiles": [
       "Lean",
       "Lite"
@@ -336,9 +366,12 @@
   {
     "id": "clipboard-sync",
     "title": "No clipboard sync between devices",
+    "title_ro": "Fără sincronizarea clipboardului între dispozitive",
     "why": "The clipboard stays on this PC.",
+    "why_ro": "Ce copiezi rămâne pe acest PC.",
     "risk": "low",
     "breaks": "Copy on one device, paste on another. Settings may show 'some settings are managed by your organization'.",
+    "breaks_ro": "Nu mai poți copia pe un dispozitiv și lipi pe altul. În Setări poate apărea „unele setări sunt gestionate de organizația ta”.",
     "profiles": [
       "Lean",
       "Lite"
@@ -358,9 +391,12 @@
   {
     "id": "app-launch-tracking",
     "title": "Do not track which apps you start",
+    "title_ro": "Nu urmări ce aplicații pornești",
     "why": "Windows stops counting app starts.",
+    "why_ro": "Windows nu mai numără pornirile aplicațiilor.",
     "risk": "low",
     "breaks": "Start shows no 'most used' apps.",
+    "breaks_ro": "Start nu mai arată aplicațiile „cele mai folosite”.",
     "profiles": [
       "Lean",
       "Lite"
@@ -380,9 +416,12 @@
   {
     "id": "telemetry-service",
     "title": "Disable the telemetry service (DiagTrack)",
+    "title_ro": "Dezactivează serviciul de telemetrie (DiagTrack)",
     "why": "Stops the Connected User Experiences and Telemetry service. Saves a little memory and network.",
+    "why_ro": "Oprește serviciul Connected User Experiences and Telemetry. Economisește puțină memorie și rețea.",
     "risk": "medium",
     "breaks": "Feedback Hub diagnostics, Insider builds, and some Xbox achievements have been reported to stop.",
+    "breaks_ro": "S-a raportat că se opresc diagnosticele din Hubul de feedback, versiunile Insider și unele realizări Xbox.",
     "profiles": [
       "Lean",
       "Lite"
@@ -401,9 +440,12 @@
   {
     "id": "online-speech",
     "title": "Turn off online speech recognition",
+    "title_ro": "Oprește recunoașterea vocală online",
     "why": "Your voice is not sent to Microsoft.",
+    "why_ro": "Vocea ta nu se trimite la Microsoft.",
     "risk": "low",
     "breaks": "Voice typing (Win+H) stops working.",
+    "breaks_ro": "Tastarea vocală (Win+H) nu mai merge.",
     "profiles": [],
     "minBuild": 22000,
     "restart": false,

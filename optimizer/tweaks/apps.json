@@ -2,9 +2,12 @@
   {
     "id": "app-bing-news",
     "title": "Remove Microsoft News",
+    "title_ro": "Scoate Microsoft News",
     "why": "A news feed app.",
+    "why_ro": "O aplicație cu fluxuri de știri.",
     "risk": "low",
     "breaks": "The app is gone. Undo tries to register it again; if that fails, install it from the Store.",
+    "breaks_ro": "Aplicația dispare. La anulare se încearcă reînregistrarea; dacă nu merge, o instalezi din Microsoft Store.",
     "profiles": [
       "Lean",
       "Lite"
@@ -23,9 +26,12 @@
   {
     "id": "app-bing-weather",
     "title": "Remove MSN Weather",
+    "title_ro": "Scoate MSN Vremea",
     "why": "The weather app; websites do the same.",
+    "why_ro": "Aplicația de vreme; site-urile fac același lucru.",
     "risk": "low",
     "breaks": "The app is gone. Undo tries to register it again; if that fails, install it from the Store.",
+    "breaks_ro": "Aplicația dispare. La anulare se încearcă reînregistrarea; dacă nu merge, o instalezi din Microsoft Store.",
     "profiles": [
       "Lean",
       "Lite"
@@ -44,9 +50,12 @@
   {
     "id": "app-bing-search",
     "title": "Remove the Bing web search app",
+    "title_ro": "Scoate aplicația de căutare web Bing",
     "why": "The part that puts Bing results into Windows search.",
+    "why_ro": "Partea care pune rezultate Bing în căutarea Windows.",
     "risk": "low",
     "breaks": "The app is gone. Undo tries to register it again; if that fails, install it from the Store.",
+    "breaks_ro": "Aplicația dispare. La anulare se încearcă reînregistrarea; dacă nu merge, o instalezi din Microsoft Store.",
     "profiles": [
       "Lean",
       "Lite"
@@ -64,9 +73,12 @@
   {
     "id": "app-copilot",
     "title": "Remove Copilot",
+    "title_ro": "Scoate Copilot",
     "why": "Removes the Copilot app.",
+    "why_ro": "Scoate aplicația Copilot.",
     "risk": "low",
     "breaks": "No Copilot; the Copilot key does nothing useful. Undo tries to register it again; if that fails, install it from the Store.",
+    "breaks_ro": "Nu mai ai Copilot; tasta Copilot nu mai face nimic util. La anulare se încearcă reînregistrarea; dacă nu merge, o instalezi din Microsoft Store.",
     "profiles": [
       "Lean",
       "Lite"
@@ -90,9 +102,12 @@
   {
     "id": "app-office-hub",
     "title": "Remove the Microsoft 365 hub",
+    "title_ro": "Scoate centrul Microsoft 365",
     "why": "The 'get Office' launcher. Installed Office programs stay.",
+    "why_ro": "Lansatorul care te îndeamnă să iei Office. Programele Office instalate rămân.",
     "risk": "low",
     "breaks": "The app is gone. Undo tries to register it again; if that fails, install it from the Store.",
+    "breaks_ro": "Aplicația dispare. La anulare se încearcă reînregistrarea; dacă nu merge, o instalezi din Microsoft Store.",
     "profiles": [
       "Lean",
       "Lite"
@@ -111,9 +126,12 @@
   {
     "id": "app-clipchamp",
     "title": "Remove Clipchamp",
+    "title_ro": "Scoate Clipchamp",
     "why": "A video editor with paid extras.",
+    "why_ro": "Un editor video cu opțiuni plătite.",
     "risk": "low",
     "breaks": "Projects stored inside the app may be lost. Undo tries to register it again; if that fails, install it from the Store.",
+    "breaks_ro": "Proiectele păstrate în aplicație se pot pierde. La anulare se încearcă reînregistrarea; dacă nu merge, o instalezi din Microsoft Store.",
     "profiles": [
       "Lean",
       "Lite"
@@ -132,9 +150,12 @@
   {
     "id": "app-feedback-hub",
     "title": "Remove Feedback Hub",
+    "title_ro": "Scoate Hubul de feedback",
     "why": "Only needed to send feedback to Microsoft.",
+    "why_ro": "Folosește doar ca să trimiți păreri către Microsoft.",
     "risk": "low",
     "breaks": "The app is gone. Undo tries to register it again; if that fails, install it from the Store.",
+    "breaks_ro": "Aplicația dispare. La anulare se încearcă reînregistrarea; dacă nu merge, o instalezi din Microsoft Store.",
     "profiles": [
       "Lean",
       "Lite"
@@ -153,9 +174,12 @@
   {
     "id": "app-tips",
     "title": "Remove Tips",
+    "title_ro": "Scoate Sfaturi",
     "why": "The 'get started' app.",
+    "why_ro": "Aplicația de „primii pași”.",
     "risk": "low",
     "breaks": "The app is gone. Undo tries to register it again; if that fails, install it from the Store.",
+    "breaks_ro": "Aplicația dispare. La anulare se încearcă reînregistrarea; dacă nu merge, o instalezi din Microsoft Store.",
     "profiles": [
       "Lean",
       "Lite"
@@ -173,9 +197,12 @@
   {
     "id": "app-maps",
     "title": "Remove Windows Maps",
+    "title_ro": "Scoate Hărți Windows",
     "why": "Microsoft has retired this app.",
+    "why_ro": "Microsoft a retras această aplicație.",
     "risk": "low",
     "breaks": "It may not be in the Store any more, so it may not come back. Undo tries to register it again; if that fails, install it from the Store.",
+    "breaks_ro": "Poate nu mai e în Store, deci s-ar putea să nu mai revină. La anulare se încearcă reînregistrarea; dacă nu merge, o instalezi din Microsoft Store.",
     "profiles": [
       "Lean",
       "Lite"
@@ -193,9 +220,12 @@
   {
     "id": "app-todo",
     "title": "Remove Microsoft To Do",
+    "title_ro": "Scoate Microsoft To Do",
     "why": "A task list app.",
+    "why_ro": "O aplicație cu liste de sarcini.",
     "risk": "low",
     "breaks": "Lists not synced to an account are lost. Undo tries to register it again; if that fails, install it from the Store.",
+    "breaks_ro": "Listele nesincronizate cu un cont se pierd. La anulare se încearcă reînregistrarea; dacă nu merge, o instalezi din Microsoft Store.",
     "profiles": [
       "Lean",
       "Lite"
@@ -214,9 +244,12 @@
   {
     "id": "app-power-automate",
     "title": "Remove Power Automate",
+    "title_ro": "Scoate Power Automate",
     "why": "Automation tool most home users never open.",
+    "why_ro": "Unealtă de automatizare pe care majoritatea oamenilor nu o deschid niciodată.",
     "risk": "low",
     "breaks": "The app is gone. Undo tries to register it again; if that fails, install it from the Store.",
+    "breaks_ro": "Aplicația dispare. La anulare se încearcă reînregistrarea; dacă nu merge, o instalezi din Microsoft Store.",
     "profiles": [
       "Lean",
       "Lite"
@@ -235,9 +268,12 @@
   {
     "id": "app-old-extras",
     "title": "Remove leftover promotions and retired apps",
+    "title_ro": "Scoate reclamele rămase și aplicațiile retrase",
     "why": "Dev Home, Mixed Reality Portal, Skype and the LinkedIn shortcut, where present.",
+    "why_ro": "Dev Home, Mixed Reality Portal, Skype și scurtătura LinkedIn, dacă există.",
     "risk": "low",
     "breaks": "Retired apps may not come back. Undo tries to register it again; if that fails, install it from the Store.",
+    "breaks_ro": "Aplicațiile retrase s-ar putea să nu mai revină. La anulare se încearcă reînregistrarea; dacă nu merge, o instalezi din Microsoft Store.",
     "profiles": [
       "Lean",
       "Lite"
@@ -270,9 +306,12 @@
   {
     "id": "app-solitaire",
     "title": "Remove Solitaire Collection",
+    "title_ro": "Scoate colecția Solitaire",
     "why": "A card game with ads.",
+    "why_ro": "Un joc de cărți cu reclame.",
     "risk": "low",
     "breaks": "Local progress may be lost. Undo tries to register it again; if that fails, install it from the Store.",
+    "breaks_ro": "Progresul salvat local se poate pierde. La anulare se încearcă reînregistrarea; dacă nu merge, o instalezi din Microsoft Store.",
     "profiles": [
       "Lite"
     ],
@@ -290,9 +329,12 @@
   {
     "id": "app-movies-tv",
     "title": "Remove Movies & TV",
+    "title_ro": "Scoate Filme și TV",
     "why": "Old video player; Media Player stays.",
+    "why_ro": "Playerul video vechi; Media Player rămâne.",
     "risk": "low",
     "breaks": "Bought films need this app or the website. Undo tries to register it again; if that fails, install it from the Store.",
+    "breaks_ro": "Filmele cumpărate cer această aplicație sau site-ul. La anulare se încearcă reînregistrarea; dacă nu merge, o instalezi din Microsoft Store.",
     "profiles": [
       "Lite"
     ],
@@ -310,9 +352,12 @@
   {
     "id": "app-phone-link",
     "title": "Remove Phone Link",
+    "title_ro": "Scoate Legătură cu telefonul",
     "why": "Only needed to link a phone.",
+    "why_ro": "E nevoie de ea doar ca să legi un telefon.",
     "risk": "low",
     "breaks": "No phone messages and photos on the PC. Undo tries to register it again; if that fails, install it from the Store.",
+    "breaks_ro": "Nu mai ai mesajele și pozele de pe telefon pe PC. La anulare se încearcă reînregistrarea; dacă nu merge, o instalezi din Microsoft Store.",
     "profiles": [
       "Lite"
     ],
@@ -330,9 +375,12 @@
   {
     "id": "app-teams",
     "title": "Remove Teams",
+    "title_ro": "Scoate Teams",
     "why": "Remove it if you do not use Teams.",
+    "why_ro": "Scoate-l dacă nu folosești Teams.",
     "risk": "low",
     "breaks": "The app is gone. Undo tries to register it again; if that fails, install it from the Store.",
+    "breaks_ro": "Aplicația dispare. La anulare se încearcă reînregistrarea; dacă nu merge, o instalezi din Microsoft Store.",
     "profiles": [
       "Lite"
     ],
@@ -350,9 +398,12 @@
   {
     "id": "app-new-outlook",
     "title": "Remove the new Outlook",
+    "title_ro": "Scoate noul Outlook",
     "why": "Remove it if you read mail elsewhere.",
+    "why_ro": "Scoate-l dacă citești e-mailul în altă parte.",
     "risk": "low",
     "breaks": "No Outlook mail app. Undo tries to register it again; if that fails, install it from the Store.",
+    "breaks_ro": "Nu mai ai aplicația de e-mail Outlook. La anulare se încearcă reînregistrarea; dacă nu merge, o instalezi din Microsoft Store.",
     "profiles": [
       "Lite"
     ],
@@ -370,9 +421,12 @@
   {
     "id": "app-quick-assist",
     "title": "Remove Quick Assist",
+    "title_ro": "Scoate Asistență rapidă",
     "why": "Remote help tool that scammers like to misuse.",
+    "why_ro": "Unealtă de ajutor la distanță pe care escrocii o folosesc des.",
     "risk": "low",
     "breaks": "Nobody can help you remotely with it. Undo tries to register it again; if that fails, install it from the Store.",
+    "breaks_ro": "Nimeni nu te mai poate ajuta de la distanță cu ea. La anulare se încearcă reînregistrarea; dacă nu merge, o instalezi din Microsoft Store.",
     "profiles": [],
     "minBuild": 22000,
     "restart": false,

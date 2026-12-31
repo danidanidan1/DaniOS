@@ -186,6 +186,8 @@ pub struct Tweak {
     pub title: String,
     pub why: String,
     pub breaks: String,
+    /// optional Romanian texts: title, why, breaks
+    pub ro: [String; 3],
     pub risk: String,
     pub restart: bool,
     pub profiles: [bool; 4],
@@ -214,6 +216,7 @@ pub fn tweaks(text: &str) -> Option<Vec<Tweak>> {
                 title: t.str("title").into(),
                 why: t.str("why").into(),
                 breaks: t.str("breaks").into(),
+                ro: ["title_ro", "why_ro", "breaks_ro"].map(|k| t.str(k).to_string()),
                 risk: t.str("risk").into(),
                 restart: t.flag("restart"),
                 profiles: PROFILES.map(|n| profiles.iter().any(|p| **p == Json::Str(n.into()))),
@@ -224,6 +227,26 @@ pub fn tweaks(text: &str) -> Option<Vec<Tweak>> {
         })
         .collect();
     (!v.is_empty()).then_some(v)
+}
+
+impl Tweak {
+    fn pick<'a>(&'a self, i: usize, en: &'a str) -> &'a str {
+        if crate::words::ro() && !self.ro[i].is_empty() {
+            &self.ro[i]
+        } else {
+            en
+        }
+    }
+    /// The texts in the language of the window; English where there is no Romanian.
+    pub fn title(&self) -> &str {
+        self.pick(0, &self.title)
+    }
+    pub fn why(&self) -> &str {
+        self.pick(1, &self.why)
+    }
+    pub fn breaks(&self) -> &str {
+        self.pick(2, &self.breaks)
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -387,6 +410,8 @@ mod tests {
             assert!(t.iter().any(|x| x.profiles[p]));
         }
         assert!(t.iter().any(|x| !x.apps.is_empty()));
+        assert!(t.iter().all(|x| x.ro.iter().all(|s| !s.is_empty())), "Romanian texts");
+        assert!(t.iter().any(|x| x.ro[0].contains('ș')), "diacritics damaged");
     }
 
     /// The preview of the real script, with the arguments the launcher builds. Read only.

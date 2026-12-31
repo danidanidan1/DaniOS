@@ -18,6 +18,10 @@ pub fn plan() -> (usize, bool, bool) { (current(), full(), keys()) }
 pub fn keys() -> bool { current() != 2 || number("mixer") == Some(1) }
 /// The switches that Basic turns off (and the clear taskbar, which it turns on); what they were comes back afterwards.
 const SWITCHES: [(&str, bool); 6] = [("wall", false), ("start", true), ("volume", true), ("toasts", false), ("bar", false), ("mixer", false)];
+/// Live desktop, Start menu, volume pill.
+const PARTS: [&str; 3] = ["wall", "start", "volume"];
+/// Has a look been picked? Until then the welcome page marks none. A live desktop that is on counts.
+pub fn chosen() -> Option<usize> { (number("chosen") == Some(1) || current() == 2 || number("wall") == Some(1)).then(current) }
 /// The new text of look.txt for a change of look.
 fn changed(text: &str, new: usize) -> String {
     let value = |k: &str| text.lines().find_map(|l| l.strip_prefix(k)?.strip_prefix('=').map(str::to_string));
@@ -30,6 +34,9 @@ fn changed(text: &str, new: usize) -> String {
         if let Some(kept) = value("kept") { for ((k, _), c) in SWITCHES.iter().zip(kept.chars()) { set.push((k, Some(if c == '1' { "1".into() } else { "0".into() }))); } }
         set.push(("kept", None));
     }
+    // choosing our desktop switches on what makes it seen; each can be switched off again afterwards
+    if new != 2 { set.retain(|(k, _)| !PARTS.contains(k)); set.extend(PARTS.map(|k| (k, Some("1".to_string())))); }
+    set.push(("chosen", Some("1".into())));
     let mut out: String = text.lines().filter(|l| !l.trim().is_empty() && !set.iter().any(|(k, _)| l.strip_prefix(k).is_some_and(|r| r.starts_with('=')))).map(|l| format!("{l}\n")).collect();
     for (k, v) in set { if let Some(v) = v { out.push_str(&format!("{k}={v}\n")); } }
     out
@@ -40,12 +47,51 @@ pub fn apply(new: usize) {
     if std::fs::write(crate::conf(), changed(&text, new)).is_err() { return; }
     if new == 2 { picture(); } else if old == 2 { wallpaper_back(); }
     if number("bar") != Some(1) { crate::bar::set(false); }
+    windows_mode();
 }
 /// Tells the running program that look.txt changed; starts one when there is none and something is needed now. `page`: settings page to come back to.
-pub fn tell(page: usize) {
-    unsafe { if let Ok(h) = FindWindowW(w!("DaniMixer"), None) { let _ = PostMessageW(h, crate::RELOOK, WPARAM(page), LPARAM(0)); } else if STANDALONE.load(Relaxed) && (full() || number("bar") == Some(1)) { spawn(&["--hidden"]); } }
+pub fn tell(page: usize) { post(page, false) }
+/// After a look was chosen: a running program starts anew, also when only the switches under it changed.
+pub fn tell_new(page: usize) { post(page, true) }
+fn post(page: usize, anew: bool) {
+    unsafe { if let Ok(h) = FindWindowW(w!("DaniMixer"), None) { let _ = PostMessageW(h, crate::RELOOK, WPARAM(page), LPARAM(anew as isize)); } else if STANDALONE.load(Relaxed) && (full() || number("bar") == Some(1)) { spawn(&["--hidden"]); } }
 }
 pub fn spawn(args: &[&str]) { if let Ok(e) = std::env::current_exe() { if let Ok(c) = std::process::Command::new(e).args(args).spawn() { unsafe { let _ = AllowSetForegroundWindow(c.id()); } } } }
+
+// ---------- the Windows mode (taskbar and Start) ----------
+// All our pictures are dark; a clear taskbar over them needs white clock and icons, which is Windows' dark mode. App colours are not touched.
+const PERSONALIZE: PCWSTR = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize");
+const LIGHT: PCWSTR = w!("SystemUsesLightTheme");
+fn mode_file() -> PathBuf { crate::conf().with_file_name("mode-before.txt") }
+#[derive(PartialEq, Debug)] enum Step { Nothing, Darken, GiveBack(bool), Forget }
+/// `note`: what was written down when we made it dark ("1" light, "none" no value). `light`: the value now.
+fn step(want: bool, note: Option<&str>, light: Option<u32>) -> Step {
+    match (want, note) {
+        (true, None) => if light == Some(0) { Step::Nothing } else { Step::Darken },
+        (false, Some(n)) => if light == Some(0) { Step::GiveBack(n.trim() == "1") } else { Step::Forget },
+        _ => Step::Nothing,
+    }
+}
+unsafe fn light() -> Option<u32> { let (mut v, mut n) = (0u32, 4u32); RegGetValueW(HKEY_CURRENT_USER, PERSONALIZE, LIGHT, RRF_RT_REG_DWORD, None, Some(&mut v as *mut _ as _), Some(&mut n)).is_ok().then_some(v) }
+unsafe fn tell_windows() { let _ = SendMessageTimeoutW(HWND_BROADCAST, WM_SETTINGCHANGE, WPARAM(0), LPARAM(w!("ImmersiveColorSet").as_ptr() as isize), SMTO_ABORTIFHUNG, 200, None); }
+unsafe fn set_mode(want: bool) -> bool {
+    let note = std::fs::read_to_string(mode_file()).ok(); let now = light();
+    match step(want, note.as_deref(), now) {
+        Step::Nothing => true,
+        Step::Forget => std::fs::remove_file(mode_file()).is_ok(),
+        // without the note nothing is changed
+        Step::Darken => { if std::fs::write(mode_file(), if now.is_some() { "1" } else { "none" }).is_err() { return false; } let v = 0u32; let ok = RegSetKeyValueW(HKEY_CURRENT_USER, PERSONALIZE, LIGHT, REG_DWORD.0, Some(&v as *const _ as _), 4).is_ok(); tell_windows(); ok }
+        Step::GiveBack(value) => { let v = 1u32; let ok = if value { RegSetKeyValueW(HKEY_CURRENT_USER, PERSONALIZE, LIGHT, REG_DWORD.0, Some(&v as *const _ as _), 4).is_ok() } else { RegDeleteKeyValueW(HKEY_CURRENT_USER, PERSONALIZE, LIGHT).is_ok() }; if ok { let _ = std::fs::remove_file(mode_file()); tell_windows(); } ok }
+    }
+}
+/// Called when the look or the clear taskbar changes.
+pub fn windows_mode() { unsafe { set_mode(current() == 2 && number("bar") == Some(1)); } }
+#[test] fn mode_steps() {
+    assert_eq!(step(true, None, Some(1)), Step::Darken); assert_eq!(step(true, None, None), Step::Darken); assert_eq!(step(true, None, Some(0)), Step::Nothing);
+    // made dark by us, then changed by the user: theirs stays
+    assert_eq!(step(true, Some("1"), Some(1)), Step::Nothing); assert_eq!(step(false, Some("1"), Some(1)), Step::Forget);
+    assert_eq!(step(false, Some("1"), Some(0)), Step::GiveBack(true)); assert_eq!(step(false, Some("none"), Some(0)), Step::GiveBack(false)); assert_eq!(step(false, None, Some(0)), Step::Nothing);
+}
 
 // ---------- Windows' own wallpaper ----------
 fn saved() -> PathBuf { crate::conf().with_file_name("wallpaper-before.txt") }
@@ -85,6 +131,8 @@ pub fn picture() {
         for t in 0..crate::look::THEMES.len() { let old = file.with_file_name(format!("desktop-{t}.png")); if old != file { let _ = std::fs::remove_file(old); } }
     }
 }
+/// --wallpaper-back (back-to-normal, uninstall): the Windows mode and the wallpaper as they were.
+pub fn give_back() -> bool { let mode = unsafe { set_mode(false) }; wallpaper_back() && mode }
 /// Theirs back. The note is removed only when that worked, so it can be tried again.
 pub fn wallpaper_back() -> bool {
     let Ok(t) = std::fs::read_to_string(saved()) else { return true };
@@ -160,8 +208,9 @@ pub fn keeper(hidden: bool, page: Option<u32>) -> Result<()> {
     let b = changed(t, 2); let has = |s: &str, l: &str| s.lines().any(|x| x == l);
     assert!(has(&b, "basic=1") && has(&b, "simple=0") && has(&b, "bar=1") && has(&b, "wall=0") && has(&b, "volume=0") && has(&b, "kept=101000") && has(&b, "theme=2"), "{b}");
     assert_eq!(changed(&b, 2).matches("kept=").count(), 1);
-    let f = changed(&b, 0); assert!(has(&f, "wall=1") && has(&f, "start=0") && has(&f, "bar=0") && has(&f, "volume=1") && has(&f, "basic=0") && !f.contains("kept="), "{f}");
-    let s = changed("lang=2\n", 1); assert!(has(&s, "simple=1") && has(&s, "basic=0") && !s.contains("wall"), "{s}");
+    let f = changed(&b, 0); assert!(has(&f, "wall=1") && has(&f, "start=1") && has(&f, "bar=0") && has(&f, "volume=1") && has(&f, "basic=0") && has(&f, "chosen=1") && !f.contains("kept="), "{f}");
+    let s = changed("lang=2\n", 1); assert!(has(&s, "simple=1") && has(&s, "basic=0") && has(&s, "wall=1") && has(&s, "start=1") && has(&s, "volume=1") && !s.contains("bar="), "{s}");
+    assert_eq!(changed("wall=0\nstart=0\n", 0).matches("wall=").count(), 1);
 }
 /// Reads only: asking Windows what the wallpaper is now.
 #[test] fn wallpaper_read() { unsafe { let Ok(d) = desktop() else { return }; let b = read(&d); println!("position {} kind {} spotlight {} screens {} slideshow items {}", b.position, b.kind, b.spotlight, b.screens.len(), b.show.len()); assert_eq!(Before::parse(&b.text()), b); } }

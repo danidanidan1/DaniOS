@@ -2,9 +2,12 @@
   {
     "id": "start-suggestions",
     "title": "No suggestions and account nags in Start",
+    "title_ro": "Fără sugestii și insistențe despre cont în Start",
     "why": "Removes promoted apps, tips and account reminders from the Start menu.",
+    "why_ro": "Scoate din meniul Start aplicațiile promovate, sfaturile și mesajele despre cont.",
     "risk": "none",
     "breaks": "Nothing.",
+    "breaks_ro": "Nimic.",
     "profiles": [
       "Safe",
       "Gaming",
@@ -47,9 +50,12 @@
   {
     "id": "tips-notifications",
     "title": "No tips and suggestion notifications",
+    "title_ro": "Fără notificări cu sfaturi și sugestii",
     "why": "Windows stops popping up tips while you work.",
+    "why_ro": "Windows nu mai aruncă sfaturi în timp ce lucrezi.",
     "risk": "none",
     "breaks": "Nothing.",
+    "breaks_ro": "Nimic.",
     "profiles": [
       "Safe",
       "Gaming",
@@ -85,9 +91,12 @@
   {
     "id": "welcome-experience",
     "title": "No 'welcome' or 'finish setting up' screens",
+    "title_ro": "Fără ecrane „bun venit” sau „termină configurarea”",
     "why": "Removes the full screen offers after updates.",
+    "why_ro": "Scoate ofertele pe tot ecranul de după actualizări.",
     "risk": "none",
     "breaks": "Nothing.",
+    "breaks_ro": "Nimic.",
     "profiles": [
       "Safe",
       "Gaming",
@@ -116,9 +125,12 @@
   {
     "id": "settings-suggestions",
     "title": "No suggested content in Settings",
+    "title_ro": "Fără conținut sugerat în Setări",
     "why": "Removes the offers shown inside Settings.",
+    "why_ro": "Scoate ofertele afișate în Setări.",
     "risk": "none",
     "breaks": "Nothing.",
+    "breaks_ro": "Nimic.",
     "profiles": [
       "Safe",
       "Gaming",
@@ -154,9 +166,12 @@
   {
     "id": "lockscreen-tips",
     "title": "No tips and ads on the lock screen",
+    "title_ro": "Fără sfaturi și reclame pe ecranul de blocare",
     "why": "Removes the text overlays on the lock screen. The picture stays.",
+    "why_ro": "Scoate textele de pe ecranul de blocare. Poza rămâne.",
     "risk": "none",
     "breaks": "Spotlight 'fun facts' are not shown.",
+    "breaks_ro": "Nu mai apar „curiozitățile” Spotlight.",
     "profiles": [
       "Safe",
       "Gaming",
@@ -185,9 +200,12 @@
   {
     "id": "explorer-ads",
     "title": "No offers in File Explorer",
+    "title_ro": "Fără oferte în Explorer",
     "why": "Removes OneDrive and Microsoft 365 banners in File Explorer.",
+    "why_ro": "Scoate bannerele OneDrive și Microsoft 365 din Explorer.",
     "risk": "low",
     "breaks": "Real sync provider messages are hidden too.",
+    "breaks_ro": "Se ascund și mesajele reale ale serviciului de sincronizare.",
     "profiles": [
       "Safe",
       "Gaming",
@@ -209,9 +227,12 @@
   {
     "id": "consumer-apps",
     "title": "No automatic installs of promoted apps",
+    "title_ro": "Fără instalare automată de aplicații promovate",
     "why": "Windows stops adding promoted apps on its own. The policy value only counts on Enterprise and Education; the others work on every edition.",
+    "why_ro": "Windows nu mai adaugă singur aplicații promovate. Valoarea de politică contează doar pe Enterprise și Education; celelalte merg pe orice ediție.",
     "risk": "none",
     "breaks": "Nothing.",
+    "breaks_ro": "Nimic.",
     "profiles": [
       "Safe",
       "Gaming",
@@ -254,9 +275,12 @@
   {
     "id": "search-web-results",
     "title": "No Bing web results in Start search",
+    "title_ro": "Fără rezultate web Bing în căutarea din Start",
     "why": "Start search shows only what is on the PC and typing is not sent to Bing.",
+    "why_ro": "Căutarea arată doar ce e pe PC, iar ce scrii nu se trimite la Bing.",
     "risk": "low",
     "breaks": "No web suggestions in Start.",
+    "breaks_ro": "Fără sugestii web în Start.",
     "profiles": [
       "Safe",
       "Gaming",
@@ -278,9 +302,12 @@
   {
     "id": "search-highlights",
     "title": "No pictures and news in the search box",
+    "title_ro": "Fără imagini și știri în caseta de căutare",
     "why": "Turns off search highlights.",
+    "why_ro": "Oprește noutățile evidențiate din căutare.",
     "risk": "none",
     "breaks": "Nothing.",
+    "breaks_ro": "Nimic.",
     "profiles": [
       "Safe",
       "Gaming",
@@ -309,9 +336,12 @@
   {
     "id": "file-extensions",
     "title": "Show file name extensions",
+    "title_ro": "Arată extensiile fișierelor",
     "why": "You can see that 'photo.jpg.exe' is a program. A safety gain.",
+    "why_ro": "Vezi că „poza.jpg.exe” e de fapt un program. Un câștig de siguranță.",
     "risk": "none",
     "breaks": "Renaming shows the extension; do not delete it.",
+    "breaks_ro": "La redenumire se vede extensia; nu o șterge.",
     "profiles": [
       "Safe",
       "Gaming",
@@ -333,9 +363,12 @@
   {
     "id": "taskbar-end-task",
     "title": "'End task' in the taskbar right-click menu",
+    "title_ro": "„Încheiere activitate” la clic dreapta pe bara de activități",
     "why": "Close a frozen app without Task Manager.",
+    "why_ro": "Închizi o aplicație blocată fără Managerul de activități.",
     "risk": "none",
     "breaks": "Unsaved work is lost if you click it.",
+    "breaks_ro": "Munca nesalvată se pierde dacă apeși pe ea.",
     "profiles": [
       "Safe",
       "Gaming",
@@ -357,9 +390,12 @@
   {
     "id": "widgets-off",
     "title": "Turn off Widgets",
+    "title_ro": "Oprește Widgeturile",
     "why": "Removes the Widgets button and its news feed, which keeps web processes in memory.",
+    "why_ro": "Scoate butonul Widgeturi și fluxul lui de știri, care ține procese web în memorie.",
     "risk": "low",
     "breaks": "No weather or widgets on the taskbar. Settings may show 'some settings are managed by your organization'.",
+    "breaks_ro": "Fără vreme sau widgeturi pe bara de activități. În Setări poate apărea „unele setări sunt gestionate de organizația ta”.",
     "profiles": [
       "Lean",
       "Lite"
@@ -379,9 +415,12 @@
   {
     "id": "recall-off",
     "title": "Turn off Recall",
+    "title_ro": "Oprește Recall",
     "why": "Windows may not take snapshots of your screen (Copilot+ PCs; does nothing elsewhere).",
+    "why_ro": "Windows nu mai poate face instantanee ale ecranului (PC-uri Copilot+; în rest nu face nimic).",
     "risk": "medium",
     "breaks": "Recall is gone. Saved snapshots are deleted and undo cannot bring them back.",
+    "breaks_ro": "Recall dispare. Instantaneele salvate se șterg și anularea nu le poate aduce înapoi.",
     "profiles": [
       "Lean",
       "Lite"
@@ -408,9 +447,12 @@
   {
     "id": "click-to-do-off",
     "title": "Turn off Click to Do",
+    "title_ro": "Oprește Click to Do",
     "why": "Removes the AI actions on screen content (Copilot+ PCs).",
+    "why_ro": "Scoate acțiunile AI asupra conținutului de pe ecran (PC-uri Copilot+).",
     "risk": "low",
     "breaks": "No Click to Do.",
+    "breaks_ro": "Nu mai ai Click to Do.",
     "profiles": [
       "Lean",
       "Lite"
@@ -430,9 +472,12 @@
   {
     "id": "app-ai-off",
     "title": "No AI features in Notepad and Paint",
+    "title_ro": "Fără funcții AI în Notepad și Paint",
     "why": "Both are plain editors again. The policies need a recent app version.",
+    "why_ro": "Amândouă redevin editoare simple. Politicile cer o versiune recentă a aplicațiilor.",
     "risk": "low",
     "breaks": "No Writing tools in Notepad, no Cocreator, Image Creator or generative fill in Paint.",
+    "breaks_ro": "Fără instrumente de scriere în Notepad și fără Cocreator, Image Creator sau umplere generativă în Paint.",
     "profiles": [
       "Lean",
       "Lite"
@@ -473,9 +518,12 @@
   {
     "id": "visual-effects",
     "title": "Fewer animations and no transparency",
+    "title_ro": "Mai puține animații și fără transparență",
     "why": "Lighter on weak PCs and feels faster; does not raise game speed.",
+    "why_ro": "Mai ușor pentru PC-urile slabe și pare mai rapid; nu crește viteza în jocuri.",
     "risk": "low",
     "breaks": "Windows looks plainer.",
+    "breaks_ro": "Windows arată mai simplu.",
     "profiles": [
       "Lean",
       "Lite"
@@ -523,9 +571,12 @@
   {
     "id": "classic-context-menu",
     "title": "Full right-click menu at once",
+    "title_ro": "Meniul complet de clic dreapta din prima",
     "why": "Brings back the long context menu without 'Show more options'. Undocumented, may stop working after an update.",
+    "why_ro": "Aduce înapoi meniul lung, fără „Afișați mai multe opțiuni”. Nedocumentat, poate să nu mai meargă după o actualizare.",
     "risk": "low",
     "breaks": "The new compact menu is gone.",
+    "breaks_ro": "Meniul nou, compact, dispare.",
     "profiles": [],
     "minBuild": 22000,
     "restart": true,

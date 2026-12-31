@@ -141,6 +141,8 @@ function Test-TweakShape($Tweak) {
     foreach ($n in 'title', 'why', 'breaks') { if (-not [string]$Tweak.$n) { $errors += "empty '$n'" } }
     if (@('none', 'low', 'medium') -cnotcontains [string]$Tweak.risk) { $errors += 'bad risk' }
     foreach ($p in @($Tweak.profiles)) { if ($script:Profiles -cnotcontains $p) { $errors += "bad profile '$p'" } }
+    # optional Romanian texts
+    foreach ($n in 'title_ro', 'why_ro', 'breaks_ro') { if ($null -ne $Tweak.PSObject.Properties[$n] -and -not [string]$Tweak.$n) { $errors += "empty '$n'" } }
     if ($Tweak.restart -isnot [bool]) { $errors += 'restart must be true or false' }
     if ($Tweak.minBuild -isnot [int] -and $Tweak.minBuild -isnot [long]) { $errors += 'minBuild must be a number' }
     if (@($Tweak.actions).Count -eq 0) { $errors += 'no actions' }
@@ -629,7 +631,9 @@ function Confirm-Go([string]$Question, [bool]$Yes) {
 
 function Invoke-List($Tweaks, [bool]$Json) {
     if ($Json) {
-        Write-Output (ConvertTo-Json -InputObject ([object[]]@($Tweaks)) -Depth 8)
+        # other letters as \uXXXX: the console code page of the reader then cannot damage them
+        $text = ConvertTo-Json -InputObject ([object[]]@($Tweaks)) -Depth 8
+        Write-Output ([regex]::Replace($text, '[^\x00-\x7F]', { param($m) '\u{0:x4}' -f [int][char]$m.Value }))
         return
     }
     $group = ''

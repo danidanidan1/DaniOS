@@ -48,6 +48,18 @@ A launcher built without `dist\` will not make an ISO with the desktop.
 The log folders (`%ProgramData%\DaniOS-launch-*`, one per job) stay; you can delete them as
 administrator.
 
+Do not start it "as administrator": it then runs nothing and says so. On accounts where every
+program is elevated (built-in Administrator, or UAC off) every script, also the read-only ones,
+goes through the protected copy, and the launcher does not install or remove the desktop.
+
+Before asking for permission it also refuses if this PC has an environment variable that makes .NET
+load other code into PowerShell (profiler, startup hook or AppDomain manager settings), and names it.
+
+**What this cannot stop:** a program that already runs under your account. It can set such a
+variable right after the check, change or replace `DaniOS.exe` itself (which is not code signed), or
+click and type in the window. UAC is not a wall against your own account; if you think something bad
+runs there, clean the PC first.
+
 ## Build and test
 
 ```powershell

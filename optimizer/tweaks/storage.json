@@ -2,9 +2,12 @@
   {
     "id": "storage-sense",
     "title": "Storage Sense cleans temporary files monthly",
+    "title_ro": "Sensor de stocare curăță lunar fișierele temporare",
     "why": "Frees disk space by itself. Recycle Bin and Downloads are set to never be cleaned.",
+    "why_ro": "Eliberează singur spațiu pe disc. Coșul de reciclare și Descărcări sunt setate să nu fie curățate niciodată.",
     "risk": "low",
     "breaks": "Temporary files of apps you no longer use are deleted (not restorable).",
+    "breaks_ro": "Fișierele temporare ale aplicațiilor pe care nu le mai folosești se șterg (nu se pot recupera).",
     "profiles": [
       "Safe",
       "Gaming",
@@ -68,9 +71,12 @@
   {
     "id": "unused-features",
     "title": "Remove Work Folders and XPS services",
+    "title_ro": "Scoate Work Folders și serviciile XPS",
     "why": "Two Windows features almost nobody uses at home. Small saving.",
+    "why_ro": "Două funcții Windows pe care aproape nimeni nu le folosește acasă. Economie mică.",
     "risk": "low",
     "breaks": "Company Work Folders sync; printing to XPS.",
+    "breaks_ro": "Sincronizarea Work Folders a firmei; imprimarea în XPS.",
     "profiles": [
       "Lean",
       "Lite"
@@ -93,9 +99,12 @@
   {
     "id": "hibernation-off",
     "title": "Turn off hibernation",
+    "title_ro": "Oprește hibernarea",
     "why": "Deletes hiberfil.sys and frees several GB.",
+    "why_ro": "Șterge hiberfil.sys și eliberează câțiva GB.",
     "risk": "medium",
     "breaks": "No Hibernate and no Fast startup; a laptop with an empty battery loses open work.",
+    "breaks_ro": "Fără Hibernare și fără Pornire rapidă; un laptop cu bateria goală pierde munca deschisă.",
     "profiles": [],
     "minBuild": 22000,
     "restart": false,

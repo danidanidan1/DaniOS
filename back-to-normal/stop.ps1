@@ -57,13 +57,14 @@ function Restore-Icons([string]$Folder) {
     }
 }
 
-# The Basic look sets the Windows wallpaper and notes the old one. Puts that one back.
+# The Basic look sets the Windows wallpaper (and the dark taskbar) and notes what was there. Puts it back.
 # Returns $false only when there was something to put back and that did not work.
 function Restore-Wallpaper([string]$Folder) {
     $exe = Join-Path $Folder 'DaniMixer.exe'
-    if (-not ((Test-Path -LiteralPath $exe) -and (Test-Path -LiteralPath (Join-Path $Folder 'wallpaper-before.txt')))) { return $true }
+    $noted = @('wallpaper-before.txt', 'mode-before.txt' | Where-Object { Test-Path -LiteralPath (Join-Path $Folder $_) })
+    if (-not ((Test-Path -LiteralPath $exe) -and $noted)) { return $true }
     $run = Start-Process -FilePath $exe -ArgumentList '--wallpaper-back' -Wait -PassThru
-    if ($run.ExitCode -eq 0) { Write-Host 'Your old wallpaper is back.'; return $true }
+    if ($run.ExitCode -eq 0) { Write-Host 'Your old wallpaper and Windows colours are back.'; return $true }
     Write-Warning 'Could not put the old wallpaper back. Choose it in Settings, Personalisation, Background.'
     return $false
 }

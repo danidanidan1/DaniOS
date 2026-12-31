@@ -2,9 +2,12 @@
   {
     "id": "group-services",
     "title": "Windows services share processes again",
+    "title_ro": "Serviciile Windows împart iar procesele",
     "why": "With more than 3.5 GB of RAM, Windows runs almost every service in a process of its own. Grouping them, as it does on small PCs, saves memory.",
+    "why_ro": "Cu peste 3,5 GB de RAM, Windows rulează aproape fiecare serviciu în procesul lui. Gruparea lor, ca pe PC-urile mici, economisește memorie.",
     "risk": "low",
     "breaks": "If one service crashes, the others in its group restart with it. Services in one process are less separated from each other.",
+    "breaks_ro": "Dacă un serviciu cade, celelalte din grupul lui repornesc cu el. Serviciile din același proces sunt mai puțin separate între ele.",
     "profiles": [
       "Lite"
     ],
@@ -23,9 +26,12 @@
   {
     "id": "onedrive-start",
     "title": "OneDrive does not start with Windows",
+    "title_ro": "OneDrive nu pornește cu Windows",
     "why": "Saves memory if you do not use it. Same switch as in Task Manager, Startup apps.",
+    "why_ro": "Economisește memorie dacă nu îl folosești. Același comutator ca în Managerul de activități, Aplicații de pornire.",
     "risk": "low",
     "breaks": "Files do not sync until you open OneDrive.",
+    "breaks_ro": "Fișierele nu se sincronizează până nu deschizi OneDrive.",
     "profiles": [
       "Lite"
     ],
@@ -57,9 +63,12 @@
   {
     "id": "search-index-off",
     "title": "No background file index",
+    "title_ro": "Fără indexarea fișierelor în fundal",
     "why": "The indexer reads the disk and uses memory; most noticeable on hard disks and weak processors.",
+    "why_ro": "Indexatorul citește discul și folosește memorie; se simte mai ales pe hard diskuri și procesoare slabe.",
     "risk": "medium",
     "breaks": "Searching for files is slower and does not look inside them; search in Outlook is limited. Finding apps still works.",
+    "breaks_ro": "Căutarea fișierelor e mai lentă și nu se uită în ele; căutarea din Outlook e limitată. Aplicațiile se găsesc în continuare.",
     "profiles": [
       "Lite"
     ],
@@ -77,9 +86,12 @@
   {
     "id": "print-spooler-off",
     "title": "Printing service off",
+    "title_ro": "Serviciul de imprimare oprit",
     "why": "For PCs without a printer.",
+    "why_ro": "Pentru PC-urile fără imprimantă.",
     "risk": "medium",
     "breaks": "Nothing can print, not even to PDF.",
+    "breaks_ro": "Nu se mai poate imprima nimic, nici măcar în PDF.",
     "profiles": [],
     "minBuild": 22000,
     "restart": false,

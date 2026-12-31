@@ -33,7 +33,8 @@ if (Test-Path -LiteralPath $list) { $installed = @(Get-Content -LiteralPath $lis
 foreach ($file in Get-ChildItem -LiteralPath $dist -Recurse -File) {
     $rel = $file.FullName.Substring($dist.Length + 1)
     $to = Join-Path $dest $rel
-    if ($rel -ieq 'DaniTasks.exe' -and ($NoTasks -or $TaskManager -eq 'Off')) {
+    # DaniOS.exe is the launcher: it only works next to these scripts, so it is not copied.
+    if ($rel -ieq 'DaniOS.exe' -or ($rel -ieq 'DaniTasks.exe' -and ($NoTasks -or $TaskManager -eq 'Off'))) {
         # left out: also take away the one an earlier install put there
         if (($installed -contains $rel) -and (Test-Path -LiteralPath $to)) { Remove-Item -LiteralPath $to -Force -Confirm:$false }
         $installed = @($installed | Where-Object { $_ -ne $rel })
