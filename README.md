@@ -11,7 +11,7 @@ few small Rust programs that you run on your own Windows.
 > **Early project, first release.** It has not been tested on many PCs. Try it in a virtual
 > machine first, and back up your files.
 
-<!-- screenshot: docs/images/desktop.png (the live desktop with the dock) -->
+![The DaniOS desktop: moving waves, clock, cards and dock](docs/images/desktop.png)
 
 ## Three ways to use it
 
@@ -21,7 +21,10 @@ few small Rust programs that you run on your own Windows.
 | **2. Optimizer + desktop** | The above, plus live wallpaper, dock, Start menu, volume panel and task manager | [docs/desktop.md](docs/desktop.md) |
 | **3. Your own ISO** | A script turns **your** official Microsoft ISO into a DaniOS install ISO | [docs/iso.md](docs/iso.md) |
 
-The desktop also works on its own, without the optimizer.
+The desktop also works on its own, without the optimizer. **No typing needed:** `DaniOS.exe` in the zip is a small app
+for all of it, in English and Romanian ([docs/launcher.md](docs/launcher.md)).
+
+![The launcher: profiles, browser choice and every tweak with its own switch](docs/images/launcher-optimize-en.png)
 
 ## The promises
 
@@ -71,10 +74,21 @@ Each number is the mean of two restarts, without internet and without our deskto
 
 Do not expect more FPS from tweaks alone.
 
+### Three looks, changed whenever you like
+
+| Look | What you get | Our memory use* |
+| --- | --- | --- |
+| **Basic** | Normal Windows with our wallpaper and a clear taskbar | 2 MB |
+| **Simple** | Our dock, Start menu and cards on a still picture, no animations | 23 MB |
+| **Fancy** | The same with the moving background and effects | 39 MB |
+
+*Private memory of all our programs together, measured in the virtual machine above. A PC with 4 GB of memory or
+less, or no graphics driver, starts with Simple. In front of a full-screen game nothing is drawn.
+
 ## Quick start
 
 Download the zip from this repository's **Releases** page, check it against the `.sha256` file
-next to it (`Get-FileHash`), unpack it, and open PowerShell in that folder.
+next to it (`Get-FileHash`) and unpack it. Then start `DaniOS.exe`, or use PowerShell in that folder:
 
 ```powershell
 # look first: changes nothing
@@ -85,7 +99,7 @@ powershell -ExecutionPolicy Bypass -File .\optimizer\DaniOS.ps1 -Apply -Profile 
 powershell -ExecutionPolicy Bypass -File .\optimizer\DaniOS.ps1 -Apply -Profile Safe
 
 # the desktop, if you want it (normal PowerShell, no administrator)
-powershell -ExecutionPolicy Bypass -File .\install.ps1
+powershell -ExecutionPolicy Bypass -File .\install.ps1 -Look simple      # or basic, fancy
 ```
 
 All tweaks: [optimizer/TWEAKS.md](optimizer/TWEAKS.md). Profiles: **Safe** (ads, suggestions, data collection), **Gaming** (Safe plus a few game

@@ -11,7 +11,7 @@ DaniOS **nu este un sistem de operare** și nu conține fișiere Windows. Sunt s
 > **Proiect la început, prima versiune.** Nu a fost testat pe multe calculatoare. Încearcă-l întâi
 > într-o mașină virtuală și fă o copie a fișierelor tale.
 
-<!-- screenshot: docs/images/desktop.png (desktopul viu cu dock) -->
+![Desktopul DaniOS: valuri în mișcare, ceas, carduri și dock](docs/images/desktop.png)
 
 ## Trei moduri de folosire
 
@@ -21,7 +21,12 @@ DaniOS **nu este un sistem de operare** și nu conține fișiere Windows. Sunt s
 | **2. Optimizator + desktop** | Cele de mai sus, plus fundal animat, dock, meniu Start, panou de volum și manager de activități | [docs/desktop.md](docs/desktop.md) |
 | **3. ISO propriu** | Un script transformă ISO-ul oficial Microsoft, descărcat de **tine**, într-un ISO de instalare DaniOS | [docs/iso.md](docs/iso.md) |
 
-Desktopul merge și singur, fără optimizator. Documentația din `docs` este în engleză.
+Desktopul merge și singur, fără optimizator. **Nu trebuie să scrii comenzi:** `DaniOS.exe` din arhivă e o aplicație
+mică pentru toate, în română și engleză ([docs/launcher.md](docs/launcher.md)).
+
+![Aplicația DaniOS: profiluri, browser și fiecare setare cu butonul ei](docs/images/launcher-optimize-ro.png)
+
+ Documentația din `docs` este în engleză.
 
 ## Ce promitem
 
@@ -75,10 +80,21 @@ Fiecare cifră e media a două reporniri, fără internet și fără desktopul n
 
 Nu te aștepta la mai multe FPS doar din ajustări.
 
+### Trei aspecte, pe care le schimbi oricând
+
+| Aspect | Ce primești | Memoria folosită de noi* |
+| --- | --- | --- |
+| **Basic** | Windows normal, cu fundalul nostru și bara transparentă | 2 MB |
+| **Simplu** | Dockul, meniul Start și cardurile noastre pe o imagine fixă, fără animații | 23 MB |
+| **Șmecher** | La fel, dar cu fundal viu și efecte | 39 MB |
+
+*Memoria privată a tuturor programelor noastre, măsurată în mașina virtuală de mai sus. Un PC cu cel mult 4 GB de
+memorie sau fără driver video pornește cu Simplu. Cât ești într-un joc pe tot ecranul nu se desenează nimic.
+
 ## Pornire rapidă
 
 Descarcă arhiva zip de la secțiunea **Releases** a depozitului, verific-o cu fișierul `.sha256`
-de lângă ea (`Get-FileHash`), dezarhiveaz-o și deschide PowerShell în acel dosar.
+de lângă ea (`Get-FileHash`), și dezarhiveaz-o. Apoi pornește `DaniOS.exe` sau folosește PowerShell în acel dosar:
 
 ```powershell
 # întâi te uiți: nu schimbă nimic
@@ -89,7 +105,7 @@ powershell -ExecutionPolicy Bypass -File .\optimizer\DaniOS.ps1 -Apply -Profile 
 powershell -ExecutionPolicy Bypass -File .\optimizer\DaniOS.ps1 -Apply -Profile Safe
 
 # desktopul, dacă îl vrei (PowerShell normal, fără administrator)
-powershell -ExecutionPolicy Bypass -File .\install.ps1
+powershell -ExecutionPolicy Bypass -File .\install.ps1 -Look simple      # sau basic, fancy
 ```
 
 Toate ajustările: [optimizer/TWEAKS.md](optimizer/TWEAKS.md) (în engleză). Profiluri: **Safe** (reclame, sugestii, date trimise), **Gaming** (Safe plus câteva setări pentru
