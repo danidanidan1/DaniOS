@@ -1,0 +1,107 @@
+[
+{
+  "id": "storage-sense",
+  "title": "Storage Sense cleans temporary files monthly",
+  "why": "Frees disk space by itself. Recycle Bin and Downloads are set to never be cleaned.",
+  "risk": "low",
+  "breaks": "Temporary files of apps you no longer use are deleted (not restorable).",
+  "profiles": [
+    "Safe",
+    "Gaming",
+    "Lean"
+  ],
+  "minBuild": 22000,
+  "restart": false,
+  "actions": [
+    {
+      "type": "registry",
+      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy",
+      "name": "01",
+      "kind": "DWord",
+      "value": 1
+    },
+    {
+      "type": "registry",
+      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy",
+      "name": "04",
+      "kind": "DWord",
+      "value": 1
+    },
+    {
+      "type": "registry",
+      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy",
+      "name": "08",
+      "kind": "DWord",
+      "value": 0
+    },
+    {
+      "type": "registry",
+      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy",
+      "name": "32",
+      "kind": "DWord",
+      "value": 0
+    },
+    {
+      "type": "registry",
+      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy",
+      "name": "256",
+      "kind": "DWord",
+      "value": 0
+    },
+    {
+      "type": "registry",
+      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy",
+      "name": "512",
+      "kind": "DWord",
+      "value": 0
+    },
+    {
+      "type": "registry",
+      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy",
+      "name": "2048",
+      "kind": "DWord",
+      "value": 30
+    }
+  ]
+},
+{
+  "id": "unused-features",
+  "title": "Remove Work Folders and XPS services",
+  "why": "Two Windows features almost nobody uses at home. Small saving.",
+  "risk": "low",
+  "breaks": "Company Work Folders sync; printing to XPS.",
+  "profiles": [
+    "Lean"
+  ],
+  "minBuild": 22000,
+  "restart": true,
+  "actions": [
+    {
+      "type": "feature",
+      "name": "WorkFolders-Client",
+      "state": "Disabled"
+    },
+    {
+      "type": "feature",
+      "name": "Printing-XPSServices-Features",
+      "state": "Disabled"
+    }
+  ]
+},
+{
+  "id": "hibernation-off",
+  "title": "Turn off hibernation",
+  "why": "Deletes hiberfil.sys and frees several GB.",
+  "risk": "medium",
+  "breaks": "No Hibernate and no Fast startup; a laptop with an empty battery loses open work.",
+  "profiles": [],
+  "minBuild": 22000,
+  "restart": false,
+  "actions": [
+    {
+      "type": "power",
+      "hibernate": false
+    }
+  ]
+}
+]

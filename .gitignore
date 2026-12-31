@@ -1,0 +1,18 @@
+target/
+dist/
+.exported
+*.exe
+*.dll
+*.log
+*.bmp
+*.zip
+# settings and data the programs write next to themselves
+look.txt
+start.txt
+apps.txt
+calendar.txt
+calendar.new
+lock.txt
+view.txt
+lock-*.png
+wall.log

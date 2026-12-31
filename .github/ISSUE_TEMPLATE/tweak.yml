@@ -1,0 +1,36 @@
+name: Tweak request
+description: Suggest a new tweak, or say one is wrong
+labels: [tweak]
+body:
+  - type: textarea
+    id: change
+    attributes:
+      label: Which setting should change
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Link to documentation (preferably Microsoft) or your own measurements.
+    validations:
+      required: true
+  - type: textarea
+    id: breaks
+    attributes:
+      label: What may break
+    validations:
+      required: true
+  - type: textarea
+    id: undo
+    attributes:
+      label: How it is undone
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Rules
+      options:
+        - label: It does not weaken Windows security and does not touch games or anti-cheat
+          required: true

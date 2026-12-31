@@ -1,0 +1,49 @@
+name: Bug report
+description: Something does not work, or something broke
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Security problem? Do not post it here: see SECURITY.md. Remove private data (names, folders under your user name) before pasting logs."
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part
+      options: [Optimizer, Desktop, Task manager, ISO script, Browser extension, Documentation]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to repeat it
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows edition, build and language
+      placeholder: "Windows 11 Pro, 26100, English"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: DaniOS version
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: "Optimizer: log.txt in ProgramData\\DaniOS\\runs"
+      render: text
+  - type: checkboxes
+    id: undo
+    attributes:
+      label: Undo
+      options:
+        - label: I tried undo or "Back to normal Windows"

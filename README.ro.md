@@ -1,0 +1,150 @@
+# DaniOS
+
+Română | **[English](README.md)**
+
+**Ajustări reversibile și un desktop propriu pentru un Windows 11 obișnuit, cu licență.**
+Protecția rămâne pornită. Fiecare ajustare spune ce face și ce poate strica.
+
+DaniOS **nu este un sistem de operare** și nu conține fișiere Windows. Sunt scripturi PowerShell
+și câteva programe mici în Rust, pe care le rulezi peste Windows-ul tău.
+
+> **Proiect la început, prima versiune.** Nu a fost testat pe multe calculatoare. Încearcă-l întâi
+> într-o mașină virtuală și fă o copie a fișierelor tale.
+
+<!-- screenshot: docs/images/desktop.png (desktopul viu cu dock) -->
+
+## Trei moduri de folosire
+
+| | Ce primești | De unde începi |
+| --- | --- | --- |
+| **1. Doar optimizatorul** | Mai puține reclame și mai puține date trimise, pe calculatorul pe care îl ai deja. Nu se instalează altceva. | [docs/optimizer.md](docs/optimizer.md) |
+| **2. Optimizator + desktop** | Cele de mai sus, plus fundal animat, dock, meniu Start, panou de volum și manager de activități | [docs/desktop.md](docs/desktop.md) |
+| **3. ISO propriu** | Un script transformă ISO-ul oficial Microsoft, descărcat de **tine**, într-un ISO de instalare DaniOS | [docs/iso.md](docs/iso.md) |
+
+Desktopul merge și singur, fără optimizator. Documentația din `docs` este în engleză.
+
+## Ce promitem
+
+1. **Reversibil.** Optimizatorul salvează valoarea veche a fiecărei setări înainte s-o schimbe, iar
+   anularea o pune la loc exact cum era (inclusiv „valoarea nu exista”). Excepțiile sunt la
+   [Cum anulezi](#cum-anulezi).
+2. **Protecția rămâne pornită.** Defender, SmartScreen, UAC, Windows Update, firewall-ul,
+   semnarea driverelor, protecțiile procesorului și izolarea nucleului (VBS/HVCI) nu sunt oprite
+   niciodată. Optimizatorul refuză o ajustare care încearcă asta
+   ([forbidden.json](optimizer/forbidden.json)).
+3. **Fără efect placebo.** Fără „network throttling index”, fără mituri despre temporizatoare sau
+   `bcdedit`, fără oprirea fișierului de paginare, fără dezactivarea în masă a serviciilor. Nicio
+   cifră de FPS pe care n-a măsurat-o nimeni.
+4. **Întâi previzualizare.** `-List` și `-WhatIf` îți arată totul înainte să se schimbe ceva.
+5. **Jocurile și anti-cheat-ul rămân neatinse.** Nu se injectează nimic în ele. (Desktopul,
+   opțional, urmărește tasta Windows; vezi
+   [ce face](SECURITY.md#what-the-desktop-does-on-your-pc).)
+
+## Comparație
+
+| | Windows 11 simplu | [Atlas](https://atlasos.net/) | DaniOS |
+| --- | --- | --- | --- |
+| Ce este | Windows așa cum îl livrează Microsoft | Un pachet aplicat peste Windows 11 de Atlas Manager | Scripturi și un desktop opțional |
+| Unde se pune | - | Pe o [instalare curată](https://atlasos.net/docs/install/requirements/) | Pe un PC deja instalat sau pe ISO-ul tău |
+| Ediții | Toate | Nu Home, LTSC sau Server | Windows 11 x64; încă netestat pe fiecare ediție |
+| Cum îl scoți | - | [Reinstalezi Windows](https://atlasos.net/docs/faq/reverting/); unele alegeri se schimbă din dosarul lui | `-Undo`, cu excepțiile de mai jos |
+| Defender, actualizări, protecții | Setările Microsoft | Defender rămâne implicit; setările acestea le [alegi](https://github.com/Atlas-OS/Atlas) la instalare | Nu sunt oprite; nu există nici opțiunea |
+| Cât schimbă | Nimic | Mai mult decât DaniOS | Mai puțin, intenționat |
+| Desktop propriu | Nu | Schimbă setările implicite ale interfeței | Opțional, al lui |
+| Maturitate | - | Proiect stabilit, cu documentație și comunitate | Nou |
+| Licență | Comercială | GPL-3.0 | MIT |
+
+Verificat pe site-ul și depozitul oficial Atlas la 31 decembrie 2026; lucrurile se pot schimba,
+așa că citește și la ei. Atlas este un proiect bun. Dacă vrei schimbări mai adânci și nu te
+deranjează reinstalarea, uită-te la el. DaniOS e pentru cine vrea să rămână aproape de Windows-ul
+normal și să poată da înapoi.
+
+### Cifre măsurate
+
+Nu afirmăm nimic până nu măsurăm, cu [optimizer/measure.ps1](optimizer/measure.ps1).
+
+| Windows 11 curat, în mașină virtuală | Înainte | După Safe | După Gaming | După Lean |
+| --- | --- | --- | --- | --- |
+| Memorie folosită după pornire | de măsurat | de măsurat | de măsurat | de măsurat |
+| Procese pornite | de măsurat | de măsurat | de măsurat | de măsurat |
+| Spațiu ocupat pe discul de sistem | de măsurat | de măsurat | de măsurat | de măsurat |
+
+Nu te aștepta la mai multe FPS doar din ajustări.
+
+## Pornire rapidă
+
+Descarcă arhiva zip de la secțiunea **Releases** a depozitului, verific-o cu fișierul `.sha256`
+de lângă ea (`Get-FileHash`), dezarhiveaz-o și deschide PowerShell în acel dosar.
+
+```powershell
+# întâi te uiți: nu schimbă nimic
+powershell -ExecutionPolicy Bypass -File .\optimizer\DaniOS.ps1 -List
+powershell -ExecutionPolicy Bypass -File .\optimizer\DaniOS.ps1 -Apply -Profile Safe -WhatIf
+
+# aplici (PowerShell „ca administrator”)
+powershell -ExecutionPolicy Bypass -File .\optimizer\DaniOS.ps1 -Apply -Profile Safe
+
+# desktopul, dacă îl vrei (PowerShell normal, fără administrator)
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+Toate ajustările: [optimizer/TWEAKS.md](optimizer/TWEAKS.md) (în engleză). Profiluri: **Safe** (reclame, sugestii, date trimise), **Gaming** (Safe plus câteva setări pentru
+jocuri), **Lean** (scoate și unele aplicații și funcții). Detalii:
+[docs/optimizer.md](docs/optimizer.md).
+
+Programele **nu sunt semnate digital**, așa că SmartScreen te poate avertiza. Nu opri
+SmartScreen; verifică SHA-256 sau compilează din surse (mai jos).
+
+## Cum anulezi
+
+```powershell
+# optimizatorul (ca administrator): ultima rulare sau toate
+powershell -ExecutionPolicy Bypass -File .\optimizer\DaniOS.ps1 -Undo last
+powershell -ExecutionPolicy Bypass -File .\optimizer\DaniOS.ps1 -Undo all
+
+# desktopul
+powershell -ExecutionPolicy Bypass -File .\uninstall.ps1
+```
+
+Dacă te grăbești: rulează `back-to-normal\Back to normal Windows.bat`.
+
+**Ce nu poate fi adus complet înapoi:**
+- **Aplicațiile scoase** (profilul Lean). Anularea încearcă să le înregistreze din nou; dacă nu
+  reușește, le instalezi din Microsoft Store. Datele ținute doar în acea aplicație se pot pierde.
+- **Aplicațiile lăsate pe dinafară din ISO-ul tău.** Nu au fost instalate niciodată; le iei din
+  Store.
+- **Fișierele temporare** șterse de Storage Sense după ce îl pornești.
+- Ce ai schimbat **tu** din fereastra de setări a desktopului (mod întunecat, programe la pornire).
+
+## Limite cunoscute
+
+- Încă netestat pe multe calculatoare. Desktopul apare **doar pe monitorul principal**.
+- Desktopul se bazează pe un comportament nedocumentat al Windows-ului; o actualizare îl poate
+  strica.
+- Programele vorbesc română și engleză; optimizatorul doar engleză.
+- Mai multe (în engleză): [docs/desktop.md](docs/desktop.md#known-limits),
+  [docs/faq.md](docs/faq.md).
+
+## Compilare din surse
+
+Îți trebuie [Rust](https://rustup.rs); Visual Studio nu e necesar.
+
+```powershell
+rustup toolchain install stable-x86_64-pc-windows-gnu
+powershell -ExecutionPolicy Bypass -File .\build.ps1     # rezultatele ajung în dist\
+```
+
+## Ajută și tu
+
+Sarcini mici și reale pentru începători: [docs/good-first-issues.md](docs/good-first-issues.md).
+Cum adaugi o ajustare, cum compilezi și testezi: [CONTRIBUTING.md](CONTRIBUTING.md). O problemă de
+securitate se raportează în privat: [SECURITY.md](SECURITY.md). Schimbări:
+[CHANGELOG.md](CHANGELOG.md). Cum se leagă părțile: [docs/architecture.md](docs/architecture.md).
+
+## Licență
+
+MIT, vezi [LICENSE](LICENSE). Făcut cu ajutorul inteligenței artificiale.
+
+DaniOS **nu este afiliat, aprobat sau susținut de Microsoft** și nici de proiectul Atlas. Windows
+este marcă a Microsoft. Îți trebuie propria licență Windows; DaniOS nu activează și nu ocolește
+nimic.

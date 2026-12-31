@@ -1,0 +1,88 @@
+name: CI
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  scripts:
+    name: PowerShell and JSON
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Parse check (Windows PowerShell 5.1)
+        shell: powershell
+        run: |
+          $bad = 0
+          foreach ($file in Get-ChildItem -Recurse -File -Filter *.ps1) {
+              $errors = $null
+              [void][System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$null, [ref]$errors)
+              foreach ($e in $errors) { $bad++; Write-Host "$($file.FullName):$($e.Extent.StartLineNumber) $($e.Message)" }
+          }
+          if ($bad) { exit 1 }
+      - name: PSScriptAnalyzer (errors fail, warnings are shown)
+        shell: powershell
+        run: |
+          if (-not (Get-Module -ListAvailable PSScriptAnalyzer)) {
+              Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
+          }
+          $found = @(Invoke-ScriptAnalyzer -Path . -Recurse -Severity Warning, Error)
+          $found | Format-Table Severity, RuleName, ScriptName, Line -AutoSize | Out-String -Width 200 | Write-Host
+          if (@($found | Where-Object { "$($_.Severity)" -ne 'Warning' }).Count) { exit 1 }
+      - name: JSON check
+        shell: powershell
+        run: |
+          $bad = 0
+          foreach ($file in Get-ChildItem -Recurse -File -Filter *.json) {
+              try { $null = ConvertFrom-Json -InputObject ([IO.File]::ReadAllText($file.FullName)) }
+              catch { $bad++; Write-Host "$($file.FullName): $($_.Exception.Message)" }
+          }
+          if ($bad) { exit 1 }
+      - name: Optimizer tests
+        if: ${{ !cancelled() && hashFiles('optimizer/tests/run-tests.ps1') != '' }}
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File .\optimizer\tests\run-tests.ps1
+      - name: ISO script tests
+        if: ${{ !cancelled() && hashFiles('iso/tests/run-tests.ps1') != '' }}
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File .\iso\tests\run-tests.ps1
+
+  rust:
+    name: Rust build and tests
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Toolchain
+        shell: pwsh
+        run: |
+          rustup toolchain install stable-x86_64-pc-windows-gnu --profile minimal
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          # use the linker of this toolchain, not another gcc found on the runner
+          $sysroot = rustc +stable-x86_64-pc-windows-gnu --print sysroot
+          $gcc = "$sysroot\lib\rustlib\x86_64-pc-windows-gnu\bin\self-contained\x86_64-w64-mingw32-gcc.exe"
+          "CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=$gcc" >> $env:GITHUB_ENV
+      - name: Build (release)
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+      - name: Test desktop
+        working-directory: desktop
+        # this_pc needs real hardware (drive C and the graphics load counter); it runs in its own step below
+        run: cargo test --locked -- --skip this_pc
+      - name: Test taskbar DLL
+        working-directory: desktop/bar
+        run: cargo test --locked
+      - name: Test task manager
+        working-directory: tasks
+        run: cargo test --locked
+      - name: Hardware test this_pc (allowed to fail, runners have no graphics card)
+        working-directory: desktop
+        continue-on-error: true
+        run: cargo test --locked this_pc -- --nocapture

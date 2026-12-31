@@ -1,0 +1,405 @@
+[
+{
+  "id": "telemetry-required",
+  "title": "Send only required diagnostic data",
+  "why": "Turns off the optional diagnostic data (app use, browsing history in Microsoft apps). Required data is still sent; Home and Pro cannot send none.",
+  "risk": "low",
+  "breaks": "Windows Insider builds need optional data. Settings may show 'some settings are managed by your organization'.",
+  "profiles": [
+    "Safe",
+    "Gaming",
+    "Lean"
+  ],
+  "minBuild": 22000,
+  "restart": false,
+  "actions": [
+    {
+      "type": "registry",
+      "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+      "name": "AllowTelemetry",
+        "alsoOk": [0],
+      "kind": "DWord",
+      "value": 1
+    }
+  ]
+},
+{
+  "id": "advertising-id",
+  "title": "Turn off the advertising ID",
+  "why": "Apps can no longer use one ID to show you targeted ads. The number of ads stays the same.",
+  "risk": "none",
+  "breaks": "Nothing.",
+  "profiles": [
+    "Safe",
+    "Gaming",
+    "Lean"
+  ],
+  "minBuild": 22000,
+  "restart": false,
+  "actions": [
+    {
+      "type": "registry",
+      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo",
+      "name": "Enabled",
+      "kind": "DWord",
+      "value": 0
+    }
+  ]
+},
+{
+  "id": "tailored-experiences",
+  "title": "No tips and ads based on your diagnostic data",
+  "why": "Microsoft may not use diagnostic data to personalise suggestions.",
+  "risk": "none",
+  "breaks": "Nothing.",
+  "profiles": [
+    "Safe",
+    "Gaming",
+    "Lean"
+  ],
+  "minBuild": 22000,
+  "restart": false,
+  "actions": [
+    {
+      "type": "registry",
+      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy",
+      "name": "TailoredExperiencesWithDiagnosticDataEnabled",
+      "kind": "DWord",
+      "value": 0
+    }
+  ]
+},
+{
+  "id": "feedback-prompts",
+  "title": "Do not ask for feedback",
+  "why": "Stops the 'rate Windows' pop-ups.",
+  "risk": "none",
+  "breaks": "You can still send feedback yourself. Settings may show 'some settings are managed by your organization'.",
+  "profiles": [
+    "Safe",
+    "Gaming",
+    "Lean"
+  ],
+  "minBuild": 22000,
+  "restart": false,
+  "actions": [
+    {
+      "type": "registry",
+      "path": "HKCU\\Software\\Microsoft\\Siuf\\Rules",
+      "name": "NumberOfSIUFInPeriod",
+      "kind": "DWord",
+      "value": 0
+    },
+    {
+      "type": "registry",
+      "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+      "name": "DoNotShowFeedbackNotifications",
+      "kind": "DWord",
+      "value": 1
+    }
+  ]
+},
+{
+  "id": "activity-history",
+  "title": "Do not record or upload activity history",
+  "why": "Windows stops keeping a list of what you opened for sync with your account.",
+  "risk": "low",
+  "breaks": "'Pick up where you left off' across devices. Settings may show 'some settings are managed by your organization'.",
+  "profiles": [
+    "Safe",
+    "Gaming",
+    "Lean"
+  ],
+  "minBuild": 22000,
+  "restart": false,
+  "actions": [
+    {
+      "type": "registry",
+      "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+      "name": "EnableActivityFeed",
+      "kind": "DWord",
+      "value": 0
+    },
+    {
+      "type": "registry",
+      "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+      "name": "PublishUserActivities",
+      "kind": "DWord",
+      "value": 0
+    },
+    {
+      "type": "registry",
+      "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+      "name": "UploadUserActivities",
+      "kind": "DWord",
+      "value": 0
+    }
+  ]
+},
+{
+  "id": "typing-personalization",
+  "title": "Do not collect typing and handwriting samples",
+  "why": "Stops the personal dictionary built from what you type and write.",
+  "risk": "low",
+  "breaks": "Text and handwriting suggestions learn less about your words.",
+  "profiles": [
+    "Safe",
+    "Gaming",
+    "Lean"
+  ],
+  "minBuild": 22000,
+  "restart": false,
+  "actions": [
+    {
+      "type": "registry",
+      "path": "HKCU\\Software\\Microsoft\\InputPersonalization",
+      "name": "RestrictImplicitInkCollection",
+      "kind": "DWord",
+      "value": 1
+    },
+    {
+      "type": "registry",
+      "path": "HKCU\\Software\\Microsoft\\InputPersonalization",
+      "name": "RestrictImplicitTextCollection",
+      "kind": "DWord",
+      "value": 1
+    },
+    {
+      "type": "registry",
+      "path": "HKCU\\Software\\Microsoft\\InputPersonalization\\TrainedDataStore",
+      "name": "HarvestContacts",
+      "kind": "DWord",
+      "value": 0
+    },
+    {
+      "type": "registry",
+      "path": "HKCU\\Software\\Microsoft\\Personalization\\Settings",
+      "name": "AcceptedPrivacyPolicy",
+      "kind": "DWord",
+      "value": 0
+    }
+  ]
+},
+{
+  "id": "language-list-web",
+  "title": "Do not share your language list with websites",
+  "why": "Websites can no longer read your Windows language list to identify you.",
+  "risk": "low",
+  "breaks": "A few sites may show the wrong language.",
+  "profiles": [
+    "Safe",
+    "Gaming",
+    "Lean"
+  ],
+  "minBuild": 22000,
+  "restart": false,
+  "actions": [
+    {
+      "type": "registry",
+      "path": "HKCU\\Control Panel\\International\\User Profile",
+      "name": "HttpAcceptLanguageOptOut",
+      "kind": "DWord",
+      "value": 1
+    }
+  ]
+},
+{
+  "id": "diagnostic-tasks",
+  "title": "Disable the statistics and feedback tasks",
+  "why": "Turns off the scheduled tasks for usage statistics, feedback campaigns and the disk data report. Disk failure warnings stay on. Small effect.",
+  "risk": "none",
+  "breaks": "Nothing.",
+  "profiles": [
+    "Safe",
+    "Gaming",
+    "Lean"
+  ],
+  "minBuild": 22000,
+  "restart": false,
+  "actions": [
+    {
+      "type": "registry",
+      "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\SQMClient\\Windows",
+      "name": "CEIPEnable",
+      "kind": "DWord",
+      "value": 0
+    },
+    {
+      "type": "task",
+      "path": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\",
+      "name": "Consolidator",
+      "enabled": false
+    },
+    {
+      "type": "task",
+      "path": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\",
+      "name": "UsbCeip",
+      "enabled": false
+    },
+    {
+      "type": "task",
+      "path": "\\Microsoft\\Windows\\Feedback\\Siuf\\",
+      "name": "DmClient",
+      "enabled": false
+    },
+    {
+      "type": "task",
+      "path": "\\Microsoft\\Windows\\Feedback\\Siuf\\",
+      "name": "DmClientOnScenarioDownload",
+      "enabled": false
+    },
+    {
+      "type": "task",
+      "path": "\\Microsoft\\Windows\\DiskDiagnostic\\",
+      "name": "Microsoft-Windows-DiskDiagnosticDataCollector",
+      "enabled": false
+    }
+  ]
+},
+{
+  "id": "edge-personalization",
+  "title": "Edge: no browsing data for ads and no recommendations",
+  "why": "Edge stops using your history for ads and stops promoting its own features.",
+  "risk": "low",
+  "breaks": "Edge says it is managed by your organization.",
+  "profiles": [
+    "Safe",
+    "Gaming",
+    "Lean"
+  ],
+  "minBuild": 22000,
+  "restart": false,
+  "actions": [
+    {
+      "type": "registry",
+      "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+      "name": "PersonalizationReportingEnabled",
+      "kind": "DWord",
+      "value": 0
+    },
+    {
+      "type": "registry",
+      "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+      "name": "ShowRecommendationsEnabled",
+      "kind": "DWord",
+      "value": 0
+    },
+    {
+      "type": "registry",
+      "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+      "name": "SpotlightExperiencesAndRecommendationsEnabled",
+      "kind": "DWord",
+      "value": 0
+    }
+  ]
+},
+{
+  "id": "cloud-search",
+  "title": "Search does not look into your online accounts",
+  "why": "Start search stops querying your Microsoft, work or school account.",
+  "risk": "low",
+  "breaks": "Start search no longer finds OneDrive or Outlook items.",
+  "profiles": [
+    "Lean"
+  ],
+  "minBuild": 22000,
+  "restart": false,
+  "actions": [
+    {
+      "type": "registry",
+      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings",
+      "name": "IsMSACloudSearchEnabled",
+      "kind": "DWord",
+      "value": 0
+    },
+    {
+      "type": "registry",
+      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings",
+      "name": "IsAADCloudSearchEnabled",
+      "kind": "DWord",
+      "value": 0
+    }
+  ]
+},
+{
+  "id": "clipboard-sync",
+  "title": "No clipboard sync between devices",
+  "why": "The clipboard stays on this PC.",
+  "risk": "low",
+  "breaks": "Copy on one device, paste on another. Settings may show 'some settings are managed by your organization'.",
+  "profiles": [
+    "Lean"
+  ],
+  "minBuild": 22000,
+  "restart": false,
+  "actions": [
+    {
+      "type": "registry",
+      "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+      "name": "AllowCrossDeviceClipboard",
+      "kind": "DWord",
+      "value": 0
+    }
+  ]
+},
+{
+  "id": "app-launch-tracking",
+  "title": "Do not track which apps you start",
+  "why": "Windows stops counting app starts.",
+  "risk": "low",
+  "breaks": "Start shows no 'most used' apps.",
+  "profiles": [
+    "Lean"
+  ],
+  "minBuild": 22000,
+  "restart": false,
+  "actions": [
+    {
+      "type": "registry",
+      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "Start_TrackProgs",
+      "kind": "DWord",
+      "value": 0
+    }
+  ]
+},
+{
+  "id": "telemetry-service",
+  "title": "Disable the telemetry service (DiagTrack)",
+  "why": "Stops the Connected User Experiences and Telemetry service. Saves a little memory and network.",
+  "risk": "medium",
+  "breaks": "Feedback Hub diagnostics, Insider builds, and some Xbox achievements have been reported to stop.",
+  "profiles": [
+    "Lean"
+  ],
+  "minBuild": 22000,
+  "restart": false,
+  "actions": [
+    {
+      "type": "service",
+      "name": "DiagTrack",
+      "startup": "Disabled",
+      "stop": true
+    }
+  ]
+},
+{
+  "id": "online-speech",
+  "title": "Turn off online speech recognition",
+  "why": "Your voice is not sent to Microsoft.",
+  "risk": "low",
+  "breaks": "Voice typing (Win+H) stops working.",
+  "profiles": [],
+  "minBuild": 22000,
+  "restart": false,
+  "actions": [
+    {
+      "type": "registry",
+      "path": "HKCU\\Software\\Microsoft\\Speech_OneCore\\Settings\\OnlineSpeechPrivacy",
+      "name": "HasAccepted",
+      "kind": "DWord",
+      "value": 0
+    }
+  ]
+}
+]

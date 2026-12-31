@@ -1,0 +1,366 @@
+[
+{
+  "id": "app-bing-news",
+  "title": "Remove Microsoft News",
+  "why": "A news feed app.",
+  "risk": "low",
+  "breaks": "The app is gone. Undo tries to register it again; if that fails, install it from the Store.",
+  "profiles": [
+    "Lean"
+  ],
+  "minBuild": 22000,
+  "restart": false,
+  "actions": [
+    {
+      "type": "appx",
+      "name": "Microsoft.BingNews",
+      "label": "Microsoft News",
+      "storeId": "9WZDNCRFHVFW"
+    }
+  ]
+},
+{
+  "id": "app-bing-weather",
+  "title": "Remove MSN Weather",
+  "why": "The weather app; websites do the same.",
+  "risk": "low",
+  "breaks": "The app is gone. Undo tries to register it again; if that fails, install it from the Store.",
+  "profiles": [
+    "Lean"
+  ],
+  "minBuild": 22000,
+  "restart": false,
+  "actions": [
+    {
+      "type": "appx",
+      "name": "Microsoft.BingWeather",
+      "label": "MSN Weather",
+      "storeId": "9WZDNCRFJ3Q2"
+    }
+  ]
+},
+{
+  "id": "app-bing-search",
+  "title": "Remove the Bing web search app",
+  "why": "The part that puts Bing results into Windows search.",
+  "risk": "low",
+  "breaks": "The app is gone. Undo tries to register it again; if that fails, install it from the Store.",
+  "profiles": [
+    "Lean"
+  ],
+  "minBuild": 22000,
+  "restart": false,
+  "actions": [
+    {
+      "type": "appx",
+      "name": "Microsoft.BingSearch",
+      "label": "Microsoft Bing Search"
+    }
+  ]
+},
+{
+  "id": "app-copilot",
+  "title": "Remove Copilot",
+  "why": "Removes the Copilot app.",
+  "risk": "low",
+  "breaks": "No Copilot; the Copilot key does nothing useful. Undo tries to register it again; if that fails, install it from the Store.",
+  "profiles": [
+    "Lean"
+  ],
+  "minBuild": 22000,
+  "restart": false,
+  "actions": [
+    {
+      "type": "appx",
+      "name": "Microsoft.Copilot",
+      "label": "Microsoft Copilot",
+      "storeId": "9NHT9RB2F4HD"
+    },
+    {
+      "type": "appx",
+      "name": "Microsoft.Windows.Ai.Copilot.Provider",
+      "label": "Copilot"
+    }
+  ]
+},
+{
+  "id": "app-office-hub",
+  "title": "Remove the Microsoft 365 hub",
+  "why": "The 'get Office' launcher. Installed Office programs stay.",
+  "risk": "low",
+  "breaks": "The app is gone. Undo tries to register it again; if that fails, install it from the Store.",
+  "profiles": [
+    "Lean"
+  ],
+  "minBuild": 22000,
+  "restart": false,
+  "actions": [
+    {
+      "type": "appx",
+      "name": "Microsoft.MicrosoftOfficeHub",
+      "label": "Microsoft 365 Copilot",
+      "storeId": "9WZDNCRD29V9"
+    }
+  ]
+},
+{
+  "id": "app-clipchamp",
+  "title": "Remove Clipchamp",
+  "why": "A video editor with paid extras.",
+  "risk": "low",
+  "breaks": "Projects stored inside the app may be lost. Undo tries to register it again; if that fails, install it from the Store.",
+  "profiles": [
+    "Lean"
+  ],
+  "minBuild": 22000,
+  "restart": false,
+  "actions": [
+    {
+      "type": "appx",
+      "name": "Clipchamp.Clipchamp",
+      "label": "Clipchamp",
+      "storeId": "9P1J8S7CCWWT"
+    }
+  ]
+},
+{
+  "id": "app-feedback-hub",
+  "title": "Remove Feedback Hub",
+  "why": "Only needed to send feedback to Microsoft.",
+  "risk": "low",
+  "breaks": "The app is gone. Undo tries to register it again; if that fails, install it from the Store.",
+  "profiles": [
+    "Lean"
+  ],
+  "minBuild": 22000,
+  "restart": false,
+  "actions": [
+    {
+      "type": "appx",
+      "name": "Microsoft.WindowsFeedbackHub",
+      "label": "Feedback Hub",
+      "storeId": "9NBLGGH4R32N"
+    }
+  ]
+},
+{
+  "id": "app-tips",
+  "title": "Remove Tips",
+  "why": "The 'get started' app.",
+  "risk": "low",
+  "breaks": "The app is gone. Undo tries to register it again; if that fails, install it from the Store.",
+  "profiles": [
+    "Lean"
+  ],
+  "minBuild": 22000,
+  "restart": false,
+  "actions": [
+    {
+      "type": "appx",
+      "name": "Microsoft.Getstarted",
+      "label": "Microsoft Tips"
+    }
+  ]
+},
+{
+  "id": "app-maps",
+  "title": "Remove Windows Maps",
+  "why": "Microsoft has retired this app.",
+  "risk": "low",
+  "breaks": "It may not be in the Store any more, so it may not come back. Undo tries to register it again; if that fails, install it from the Store.",
+  "profiles": [
+    "Lean"
+  ],
+  "minBuild": 22000,
+  "restart": false,
+  "actions": [
+    {
+      "type": "appx",
+      "name": "Microsoft.WindowsMaps",
+      "label": "Windows Maps"
+    }
+  ]
+},
+{
+  "id": "app-todo",
+  "title": "Remove Microsoft To Do",
+  "why": "A task list app.",
+  "risk": "low",
+  "breaks": "Lists not synced to an account are lost. Undo tries to register it again; if that fails, install it from the Store.",
+  "profiles": [
+    "Lean"
+  ],
+  "minBuild": 22000,
+  "restart": false,
+  "actions": [
+    {
+      "type": "appx",
+      "name": "Microsoft.Todos",
+      "label": "Microsoft To Do",
+      "storeId": "9NBLGGH5R558"
+    }
+  ]
+},
+{
+  "id": "app-power-automate",
+  "title": "Remove Power Automate",
+  "why": "Automation tool most home users never open.",
+  "risk": "low",
+  "breaks": "The app is gone. Undo tries to register it again; if that fails, install it from the Store.",
+  "profiles": [
+    "Lean"
+  ],
+  "minBuild": 22000,
+  "restart": false,
+  "actions": [
+    {
+      "type": "appx",
+      "name": "Microsoft.PowerAutomateDesktop",
+      "label": "Power Automate",
+      "storeId": "9NFTCH6J7FHV"
+    }
+  ]
+},
+{
+  "id": "app-old-extras",
+  "title": "Remove leftover promotions and retired apps",
+  "why": "Dev Home, Mixed Reality Portal, Skype and the LinkedIn shortcut, where present.",
+  "risk": "low",
+  "breaks": "Retired apps may not come back. Undo tries to register it again; if that fails, install it from the Store.",
+  "profiles": [
+    "Lean"
+  ],
+  "minBuild": 22000,
+  "restart": false,
+  "actions": [
+    {
+      "type": "appx",
+      "name": "Microsoft.Windows.DevHome",
+      "label": "Dev Home"
+    },
+    {
+      "type": "appx",
+      "name": "Microsoft.MixedReality.Portal",
+      "label": "Mixed Reality Portal"
+    },
+    {
+      "type": "appx",
+      "name": "Microsoft.SkypeApp",
+      "label": "Skype"
+    },
+    {
+      "type": "appx",
+      "name": "7EE7776C.LinkedInforWindows",
+      "label": "LinkedIn"
+    }
+  ]
+},
+{
+  "id": "app-solitaire",
+  "title": "Remove Solitaire Collection",
+  "why": "A card game with ads.",
+  "risk": "low",
+  "breaks": "Local progress may be lost. Undo tries to register it again; if that fails, install it from the Store.",
+  "profiles": [],
+  "minBuild": 22000,
+  "restart": false,
+  "actions": [
+    {
+      "type": "appx",
+      "name": "Microsoft.MicrosoftSolitaireCollection",
+      "label": "Solitaire Collection",
+      "storeId": "9WZDNCRFHWD2"
+    }
+  ]
+},
+{
+  "id": "app-movies-tv",
+  "title": "Remove Movies & TV",
+  "why": "Old video player; Media Player stays.",
+  "risk": "low",
+  "breaks": "Bought films need this app or the website. Undo tries to register it again; if that fails, install it from the Store.",
+  "profiles": [],
+  "minBuild": 22000,
+  "restart": false,
+  "actions": [
+    {
+      "type": "appx",
+      "name": "Microsoft.ZuneVideo",
+      "label": "Movies and TV",
+      "storeId": "9WZDNCRFJ3P2"
+    }
+  ]
+},
+{
+  "id": "app-phone-link",
+  "title": "Remove Phone Link",
+  "why": "Only needed to link a phone.",
+  "risk": "low",
+  "breaks": "No phone messages and photos on the PC. Undo tries to register it again; if that fails, install it from the Store.",
+  "profiles": [],
+  "minBuild": 22000,
+  "restart": false,
+  "actions": [
+    {
+      "type": "appx",
+      "name": "Microsoft.YourPhone",
+      "label": "Phone Link",
+      "storeId": "9NMPJ99VJBWV"
+    }
+  ]
+},
+{
+  "id": "app-teams",
+  "title": "Remove Teams",
+  "why": "Remove it if you do not use Teams.",
+  "risk": "low",
+  "breaks": "The app is gone. Undo tries to register it again; if that fails, install it from the Store.",
+  "profiles": [],
+  "minBuild": 22000,
+  "restart": false,
+  "actions": [
+    {
+      "type": "appx",
+      "name": "MSTeams",
+      "label": "Microsoft Teams",
+      "storeId": "XP8BT8DW290MPQ"
+    }
+  ]
+},
+{
+  "id": "app-new-outlook",
+  "title": "Remove the new Outlook",
+  "why": "Remove it if you read mail elsewhere.",
+  "risk": "low",
+  "breaks": "No Outlook mail app. Undo tries to register it again; if that fails, install it from the Store.",
+  "profiles": [],
+  "minBuild": 22000,
+  "restart": false,
+  "actions": [
+    {
+      "type": "appx",
+      "name": "Microsoft.OutlookForWindows",
+      "label": "Outlook for Windows",
+      "storeId": "9NRX63209R7B"
+    }
+  ]
+},
+{
+  "id": "app-quick-assist",
+  "title": "Remove Quick Assist",
+  "why": "Remote help tool that scammers like to misuse.",
+  "risk": "low",
+  "breaks": "Nobody can help you remotely with it. Undo tries to register it again; if that fails, install it from the Store.",
+  "profiles": [],
+  "minBuild": 22000,
+  "restart": false,
+  "actions": [
+    {
+      "type": "appx",
+      "name": "MicrosoftCorporationII.QuickAssist",
+      "label": "Quick Assist",
+      "storeId": "9P7BP5VNWKX5"
+    }
+  ]
+}
+]

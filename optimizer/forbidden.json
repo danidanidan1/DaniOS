@@ -1,0 +1,33 @@
+{
+  "services": [
+    "WinDefend", "WdNisSvc", "WdNisDrv", "WdFilter", "WdBoot", "Sense", "SecurityHealthService", "wscsvc", "MDCoreSvc",
+    "webthreatdefsvc", "webthreatdefusersvc", "SgrmBroker", "mpssvc", "BFE",
+    "wuauserv", "UsoSvc", "WaaSMedicSvc", "BITS", "DoSvc", "TrustedInstaller", "msiserver", "CryptSvc", "AppIDSvc",
+    "EventLog", "RpcSs", "DcomLaunch", "Schedule", "Winmgmt", "KeyIso", "SamSs", "VaultSvc", "PlugPlay", "Power",
+    "AppXSvc", "ClipSVC", "InstallService", "LicenseManager", "sppsvc", "VSS", "swprv",
+    "Audiosrv", "AudioEndpointBuilder", "Dhcp", "Dnscache", "nsi", "NlaSvc", "netprofm", "WlanSvc", "LanmanWorkstation", "W32Time",
+    "XblAuthManager", "XblGameSave", "XboxNetApiSvc", "XboxGipSvc", "GamingServices", "GamingServicesNet",
+    "EasyAntiCheat", "EasyAntiCheat_EOS", "BEService", "BEDaisy", "vgc", "vgk", "FACEIT", "SysMain"
+  ],
+  "registry": [
+    "\\\\Windows Defender", "\\\\Microsoft Defender", "Windows Security Health", "SmartScreen", "PhishingFilter", "\\\\WTDS",
+    "\\\\CurrentVersion\\\\Policies\\\\System\\\\", "EnableLUA", "ConsentPromptBehavior",
+    "WindowsUpdate", "\\\\WindowsFirewall", "\\\\FirewallPolicy",
+    "\\\\DeviceGuard", "HypervisorEnforcedCodeIntegrity", "\\\\Control\\\\CI\\\\", "\\\\Control\\\\Lsa", "DriverSigning",
+    "\\\\Session Manager\\\\", "FeatureSettingsOverride", "\\\\Image File Execution Options", "\\\\SystemRestore",
+    "\\\\CurrentControlSet\\\\Services\\\\", "NetworkThrottlingIndex", "\\\\Multimedia\\\\SystemProfile",
+    "PagingFiles", "\\\\Attachments\\\\SaveZoneInformation", "ExecutionPolicy"
+  ],
+  "tasks": [
+    "*Defender*", "*WindowsUpdate*", "*UpdateOrchestrator*", "*WaaSMedic*", "*SystemRestore*", "*Servicing*", "*Firewall*", "*ExploitGuard*"
+  ],
+  "appx": [
+    "Microsoft.WindowsStore", "Microsoft.StorePurchaseApp", "Microsoft.DesktopAppInstaller", "*WebView*", "Microsoft.MicrosoftEdge*",
+    "*Xbox*", "Microsoft.GamingApp", "Microsoft.GamingServices", "*Extension", "*Extensions", "Microsoft.VCLibs*", "Microsoft.NET.*",
+    "Microsoft.UI.Xaml*", "Microsoft.WindowsAppRuntime*", "Microsoft.SecHealthUI", "Microsoft.Windows.ShellExperienceHost",
+    "Microsoft.Windows.StartMenuExperienceHost", "MicrosoftWindows.Client.*", "windows.immersivecontrolpanel"
+  ],
+  "features": [
+    "*Defender*", "*Hyper-V*", "VirtualMachinePlatform", "HypervisorPlatform", "Microsoft-Windows-Subsystem-Linux", "NetFx*"
+  ]
+}
