@@ -9,6 +9,10 @@ param([string]$Install = '', [switch]$RemoveEdge)
 Set-StrictMode -Version 2
 $ErrorActionPreference = 'Stop'
 
+# asked from Windows itself; the variables of the same name could have been changed
+$programs = [Environment]::GetFolderPath('ProgramFiles')
+$programs86 = [Environment]::GetFolderPath('ProgramFilesX86')
+
 $ids = @{ Chrome = 'Google.Chrome'; Brave = 'Brave.Brave'; Firefox = 'Mozilla.Firefox' }
 $exes = @{
     Chrome  = 'Google\Chrome\Application\chrome.exe'
@@ -24,10 +28,22 @@ function Test-Admin {
 
 function Get-Browsers {
     foreach ($name in 'Chrome', 'Brave', 'Firefox') {
-        foreach ($root in $env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:LOCALAPPDATA) {
+        foreach ($root in $programs, $programs86, [Environment]::GetFolderPath('LocalApplicationData')) {
             if ($root -and (Test-Path -LiteralPath (Join-Path $root $exes[$name]))) { $name; break }
         }
     }
+}
+
+# winget by its full path inside Microsoft's own package. Never through PATH: this script runs as
+# administrator, and a normal program could have put its own winget.exe there.
+function Get-Winget {
+    $apps = Join-Path $programs 'WindowsApps\'
+    foreach ($p in @(Get-AppxPackage -Name Microsoft.DesktopAppInstaller | Sort-Object { [version]$_.Version } -Descending)) {
+        if ($p.PublisherId -ne '8wekyb3d8bbwe' -or [string]$p.SignatureKind -notmatch '^(Store|System)$') { continue }
+        $exe = Join-Path $p.InstallLocation 'winget.exe'
+        if ($exe.StartsWith($apps, [StringComparison]::OrdinalIgnoreCase) -and (Test-Path -LiteralPath $exe)) { return $exe }
+    }
+    return $null
 }
 
 function Get-Edge {
@@ -43,10 +59,10 @@ if (($Install -or $RemoveEdge) -and -not (Test-Admin)) { Write-Host 'Administrat
 if ($Install) {
     if (@(Get-Browsers) -contains $Install) { Write-Host "$Install is already installed." }
     else {
-        $winget = Get-Command winget.exe -ErrorAction SilentlyContinue
+        $winget = Get-Winget
         if (-not $winget) { Write-Host 'winget (App Installer) is missing. Open the Microsoft Store once, update it and try again.'; exit 1 }
         Write-Host "Installing $Install from its maker with winget ..."
-        & $winget.Source install --id $ids[$Install] --exact --source winget --silent --accept-source-agreements --accept-package-agreements | Out-Null
+        & $winget install --id $ids[$Install] --exact --source winget --silent --accept-source-agreements --accept-package-agreements | Out-Null
         if (@(Get-Browsers) -notcontains $Install) { Write-Host "$Install was not installed (winget code $LASTEXITCODE). Edge stays."; exit 1 }
         Write-Host "$Install is installed. Windows asks you which browser to use as default."
     }
@@ -62,7 +78,7 @@ if (-not $RemoveEdge) { exit 0 }
 if (-not $others.Count) { Write-Host 'Edge stays: install another browser first.'; exit 1 }
 if (-not $edge.Removable) { Write-Host 'Edge stays. The tweak edge-background keeps it from running by itself.'; exit 4 }
 # the maker's own uninstaller, found under Program Files and not taken from a text in the registry
-$setup = Join-Path ${env:ProgramFiles(x86)} "Microsoft\Edge\Application\$($edge.Version)\Installer\setup.exe"
+$setup = Join-Path $programs86 "Microsoft\Edge\Application\$($edge.Version)\Installer\setup.exe"
 if ($edge.Version -notmatch '^[0-9.]+$' -or -not (Test-Path -LiteralPath $setup)) { Write-Host 'The Edge uninstaller was not found. Use Settings, Apps.'; exit 1 }
 $sign = Get-AuthenticodeSignature -LiteralPath $setup
 if ($sign.Status -ne 'Valid' -or $sign.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') { Write-Host 'The Edge uninstaller is not signed by Microsoft, stopping.'; exit 1 }
