@@ -111,6 +111,23 @@ function Get-Answerfile([string]$Template, [string]$ProfileName, [bool]$LocalAcc
     return $Template.Replace('{{PROFILE}}', $ProfileName).Replace('<!--LOCAL_ACCOUNT-->', $local)
 }
 
+# Windows features the profile switches off. Done in the image, because at the first start each one takes minutes.
+function Get-FeatureOffList([string]$TweakDir, [string]$ProfileName) {
+    $names = @()
+    if (-not (Test-Path -LiteralPath $TweakDir)) { return $names }
+    foreach ($file in Get-ChildItem -LiteralPath $TweakDir -Filter '*.json' -File) {
+        $json = Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
+        foreach ($tweak in @($json | ForEach-Object { $_ })) {
+            if (@($tweak.profiles) -notcontains $ProfileName) { continue }
+            foreach ($action in @($tweak.actions)) {
+                if ($action.type -eq 'feature' -and $action.state -eq 'Disabled') { $names += [string]$action.name }
+            }
+        }
+    }
+    # the same border as optimizer\forbidden.json
+    return @($names | Where-Object { $_ -match '^[A-Za-z0-9-]+$' -and $_ -notmatch '(?i)Defender|Hyper-?V|VirtualMachine|Hypervisor|Subsystem|NetFx' } | Sort-Object -Unique)
+}
+
 # What goes to \ProgramData\DaniOS\setup in the image: @{ Source; Target (relative) }.
 function Get-SetupFileList([string]$Repo) {
     $list = @(@{ Source = (Join-Path $Repo 'iso\first-logon.ps1'); Target = 'first-logon.ps1' })

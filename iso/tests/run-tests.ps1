@@ -107,6 +107,12 @@ try {
         Check "protected: $n" (Test-ProtectedApp $n)
     }
 
+    # ---- features
+    [IO.File]::WriteAllText((Join-Path $tweaks 'a.json'), '[{"id":"f","profiles":["Lean"],"actions":[{"type":"feature","name":"WorkFolders-Client","state":"Disabled"},{"type":"feature","name":"Windows-Defender-Default-Definitions","state":"Disabled"},{"type":"feature","name":"NetFx3","state":"Enabled"}]}]')
+    Check 'features read from tweaks, protected ones left out' ((@(Get-FeatureOffList $tweaks 'Lean') -join ',') -eq 'WorkFolders-Client')
+    Check 'features only from the chosen profile' (@(Get-FeatureOffList $tweaks 'Safe').Count -eq 0)
+    Check 'real features (Lite)' ((@(Get-FeatureOffList (Join-Path $repo 'optimizer\tweaks') 'Lite') -join ',') -eq 'Printing-XPSServices-Features,WorkFolders-Client')
+
     # ---- file list
     $files = @(Get-SetupFileList $repo)
     $targets = @($files | ForEach-Object { $_.Target })

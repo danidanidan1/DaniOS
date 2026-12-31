@@ -68,6 +68,7 @@ Write-Host "SHA-256: $((Get-FileHash -LiteralPath $Iso -Algorithm SHA256).Hash)"
 Write-Host 'Compare it with the value on the Microsoft download page, if one is shown there.'
 
 $apps = Get-AppRemovalList (Join-Path $repo 'optimizer\tweaks') $Profile
+$features = @(Get-FeatureOffList (Join-Path $repo 'optimizer\tweaks') $Profile)
 $files = @(Get-SetupFileList $repo)
 $hasDesktop = [bool]($files | Where-Object { $_.Target -eq 'dist\DaniMixer.exe' })
 $hasOptimizer = Test-Path -LiteralPath (Join-Path $repo 'optimizer\DaniOS.ps1')
@@ -83,6 +84,7 @@ if ($WhatIf) {
     Write-Host "Apps removed from the image ($($apps.Source)):"
     $apps.Names | ForEach-Object { Write-Host "  $_" }
     if ($apps.Skipped) { Write-Host "Protected, kept: $($apps.Skipped -join ', ')" }
+    if ($features.Count) { Write-Host "Windows features switched off: $($features -join ', ')" }
     Write-Host 'Files added to \ProgramData\DaniOS\setup:'
     $files | ForEach-Object { Write-Host "  $($_.Target)" }
     if (-not $hasDesktop) { Write-Host 'No dist\ folder: the desktop will not be installed (run build.ps1 first).' }
@@ -166,6 +168,17 @@ try {
                 Write-Host "  removed $($package.DisplayName)  (Store search: https://apps.microsoft.com/search?query=$($package.DisplayName))"
             } catch { Write-Warning "Could not remove $($package.DisplayName): $($_.Exception.Message)" }
         }
+    }
+
+    foreach ($name in $features) {
+        # still in the image: Settings, Optional features switches it on again
+        try {
+            $feature = Get-WindowsOptionalFeature -Path $mount -FeatureName $name
+            if ($feature -and $feature.State -eq 'Enabled') {
+                Disable-WindowsOptionalFeature -Path $mount -FeatureName $name | Out-Null
+                Write-Host "  switched off $name"
+            }
+        } catch { Write-Warning "Could not switch off ${name}: $($_.Exception.Message)" }
     }
 
     Write-Host 'Adding DaniOS ...'
