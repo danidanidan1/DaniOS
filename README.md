@@ -72,6 +72,9 @@ Nothing is claimed until it is measured, with [optimizer/measure.ps1](optimizer/
 Each number is the mean of two restarts, without internet and without our desktop. Two restarts differ by up to
 0.1 GB. The processor use did not get better, and Windows uses more memory on a PC that has more of it.
 
+On a virtual PC with **4 GB RAM** and 4 processors, installed from a DaniOS ISO, Gaming Light **with** our desktop
+(Simple) used **2.01 GB** (mean of two restarts, with Windows Update working in the background).
+
 Do not expect more FPS from tweaks alone.
 
 ### Three looks, changed whenever you like

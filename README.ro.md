@@ -78,6 +78,9 @@ Nu afirmăm nimic până nu măsurăm, cu [optimizer/measure.ps1](optimizer/meas
 Fiecare cifră e media a două reporniri, fără internet și fără desktopul nostru. Două reporniri diferă cu până la
 0,1 GB. Procesorul nu e mai liber decât înainte, iar Windows folosește mai multă memorie pe un PC care are mai multă.
 
+Pe un PC virtual cu **4 GB RAM** și 4 procesoare, instalat dintr-un ISO DaniOS, Gaming Light **împreună cu** desktopul
+nostru (Simplu) a folosit **2,01 GB** (media a două reporniri, cu Windows Update activ în fundal).
+
 Nu te aștepta la mai multe FPS doar din ajustări.
 
 ### Trei aspecte, pe care le schimbi oricând
