@@ -101,6 +101,9 @@ function Test-MediaLayout([string]$Root) {
     return $problems
 }
 
+# where Windows looks for its answers at the first start (Microsoft: implicit answer file search order)
+$AnswerFile = 'Windows\Panther\Unattend\unattend.xml'
+
 function Get-Answerfile([string]$Template, [string]$ProfileName, [bool]$LocalAccount) {
     if (@('Safe', 'Gaming', 'Lean', 'Lite') -cnotcontains $ProfileName) { throw "Unknown profile $ProfileName" }
     $local = ''

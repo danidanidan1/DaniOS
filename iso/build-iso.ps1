@@ -86,7 +86,7 @@ if ($WhatIf) {
     Write-Host 'Files added to \ProgramData\DaniOS\setup:'
     $files | ForEach-Object { Write-Host "  $($_.Target)" }
     if (-not $hasDesktop) { Write-Host 'No dist\ folder: the desktop will not be installed (run build.ps1 first).' }
-    Write-Host "Added to the ISO root: autounattend.xml.  New ISO: $Out"
+    Write-Host "Answer file in the image: \$AnswerFile.  New ISO: $Out"
     exit 0
 }
 
@@ -184,13 +184,17 @@ try {
     & icacls.exe $danios /setowner '*S-1-5-32-544' /T /Q | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Could not set the owner of the DaniOS folder.' }
 
+    # Inside the image, not as autounattend.xml on the ISO: setup ignores a file there that has nothing
+    # for its first part (windowsPE), and we do not want to answer anything in that part.
+    $template = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'unattend.template.xml'))
+    $answer = Get-Answerfile $template $Profile $LocalAccount.IsPresent
+    $answerPath = Join-Path $mount $AnswerFile
+    New-Item -ItemType Directory -Force (Split-Path $answerPath -Parent) | Out-Null
+    [IO.File]::WriteAllText($answerPath, $answer, (New-Object Text.UTF8Encoding $false))
+
     Write-Host 'Saving the image ...'
     Dismount-WindowsImage -Path $mount -Save | Out-Null
     $imageMounted = $false
-
-    $template = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'autounattend.template.xml'))
-    $answer = Get-Answerfile $template $Profile $LocalAccount.IsPresent
-    [IO.File]::WriteAllText((Join-Path $media 'autounattend.xml'), $answer, (New-Object Text.UTF8Encoding $false))
 
     New-IsoFile $media $partial 'DANIOS'
     Move-Item -LiteralPath $partial -Destination $Out

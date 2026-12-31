@@ -41,7 +41,7 @@ try {
     Check 'dry run wrote nothing' (@(Get-ChildItem -LiteralPath $tmp).Count -eq 1)
 
     # ---- answer file
-    $template = [IO.File]::ReadAllText((Join-Path $iso 'autounattend.template.xml'))
+    $template = [IO.File]::ReadAllText((Join-Path $iso 'unattend.template.xml'))
     foreach ($local in $false, $true) {
         $text = Get-Answerfile $template 'Gaming' $local
         $xml = [xml]$text

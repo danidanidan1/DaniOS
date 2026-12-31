@@ -685,7 +685,7 @@ mod tests {
 
     #[test]
     fn the_real_commands_fit_and_hashes_cover_the_scripts() {
-        for need in ["optimizer\\DaniOS.ps1", "optimizer\\forbidden.json", "optimizer\\drivers.ps1", "iso\\build-iso.ps1", "iso\\lib.ps1", "optimizer\\browser.ps1", "iso\\autounattend.template.xml"] {
+        for need in ["optimizer\\DaniOS.ps1", "optimizer\\forbidden.json", "optimizer\\drivers.ps1", "iso\\build-iso.ps1", "iso\\lib.ps1", "optimizer\\browser.ps1", "iso\\unattend.template.xml"] {
             assert!(SCRIPTS.iter().any(|s| s.0 == need), "{need}");
         }
         assert!(SCRIPTS.iter().filter(|s| s.0.starts_with("optimizer\\tweaks\\")).count() >= 7);
