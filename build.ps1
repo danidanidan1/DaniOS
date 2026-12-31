@@ -32,10 +32,17 @@ $flags = "target.x86_64-pc-windows-gnu.rustflags=[$remap]"   # added to the flag
 $parts = @(
     @{ Dir = 'desktop';     Out = 'dani-mixer.exe'; As = 'DaniMixer.exe' },
     @{ Dir = 'desktop\bar'; Out = 'danibar.dll';    As = 'danibar.dll' },
-    @{ Dir = 'tasks';       Out = 'dani-tasks.exe'; As = 'DaniTasks.exe' }
+    @{ Dir = 'tasks';       Out = 'dani-tasks.exe'; As = 'DaniTasks.exe' },
+    # last: it takes the SHA-256 of everything that is in dist\ by then
+    @{ Dir = 'launcher';    Out = 'danios.exe';     As = 'DaniOS.exe' }
 )
 
 New-Item -ItemType Directory -Force $dist | Out-Null
+foreach ($folder in 'back-to-normal', 'browser-boost') {
+    $to = Join-Path $dist $folder
+    New-Item -ItemType Directory -Force $to | Out-Null
+    Copy-Item -Path (Join-Path $root "$folder\*") -Destination $to -Force
+}
 foreach ($p in $parts) {
     $target = Join-Path $TargetDir (Split-Path $p.Dir -Leaf)
     $cargo = @('build', '--release', '--target-dir', $target, '--config', $flags)
@@ -48,9 +55,4 @@ foreach ($p in $parts) {
     Copy-Item -LiteralPath (Join-Path $target "release\$($p.Out)") -Destination (Join-Path $dist $p.As) -Force
 }
 
-foreach ($folder in 'back-to-normal', 'browser-boost') {
-    $to = Join-Path $dist $folder
-    New-Item -ItemType Directory -Force $to | Out-Null
-    Copy-Item -Path (Join-Path $root "$folder\*") -Destination $to -Force
-}
 Write-Host "Done. Files are in $dist"

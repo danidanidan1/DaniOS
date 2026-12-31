@@ -255,6 +255,8 @@ pub struct Widgets {
     age: f32, ring: [f32; 3], mouse: (f32, f32), bars: [f32; BANDS],
     show: f32, speed: f32, idle: f32, month: i32, tap: Option<i32>, theme: usize, hover: [f32; 3], press: Option<usize>, was: bool,
     fake: bool, had: bool, top: f32, layers: [Option<Layer>; 6],
+    /// simple look: no threads, the numbers are read while drawing, every quarter of a minute
+    still: bool, polled: Option<Instant>, times: (u64, u64), pub forced: Option<bool>, pub calendar_at: D2D_RECT_F,
 }
 impl Drop for Widgets { fn drop(&mut self) { self.link.stop.store(true, Relaxed); for t in &self.threads { t.unpark(); } } }
 
@@ -274,9 +276,19 @@ impl Widgets {
         let fake = std::env::var("DANI_FAKE_MUSIC").map(|v| v == "1").unwrap_or(false);
         let (orders, inbox) = mpsc::channel(); let mut threads = vec![];
         let mut go = |f: Box<dyn FnOnce() + Send>| { if let Ok(h) = std::thread::Builder::new().spawn(f) { threads.push(h.thread().clone()); } };
-        let l1 = link.clone(); go(Box::new(move || system_thread(l1)));
-        if !fake { let l2 = link.clone(); go(Box::new(move || music_thread(l2, inbox))); let l3 = link.clone(); go(Box::new(move || sound_thread(l3))); }
-        Ok(Widgets { link, threads, orders, k, f, round, year, d: Sys::default(), music: Music::default(), version: 0, art: None, art_id: 0, tint: VIOLET, tint_now: [0.65, 0.55, 0.98], age: 0.0, ring: [0.0; 3], mouse: (0.0, 0.0), bars: [0.0; BANDS], show: 0.0, speed: 0.0, idle: 99.0, month: 0, tap: None, theme: 0, hover: [0.0; 3], press: None, was: true, fake, had: false, top: 30.0, layers: Default::default() })
+        let still = crate::look::quick();
+        let l1 = link.clone(); if !still { go(Box::new(move || system_thread(l1))); }
+        if !fake && !still { let l2 = link.clone(); go(Box::new(move || music_thread(l2, inbox))); let l3 = link.clone(); go(Box::new(move || sound_thread(l3))); }
+        Ok(Widgets { link, threads, orders, k, f, round, year, d: Sys::default(), music: Music::default(), version: 0, art: None, art_id: 0, tint: VIOLET, tint_now: [0.65, 0.55, 0.98], age: 0.0, ring: [0.0; 3], mouse: (0.0, 0.0), bars: [0.0; BANDS], show: 0.0, speed: 0.0, idle: 99.0, month: 0, tap: None, theme: 0, hover: [0.0; 3], press: None, was: true, fake, had: false, top: 30.0, layers: Default::default(), still, polled: None, times: (0, 0), forced: None, calendar_at: D2D_RECT_F::default() })
+    }
+
+    /// What the system thread does, without the thread and without the graphics card.
+    unsafe fn poll(&mut self) {
+        if self.polled.map(|p| p.elapsed().as_secs() < 14).unwrap_or(false) { return; } self.polled = Some(Instant::now());
+        let t = |f: FILETIME| ((f.dwHighDateTime as u64) << 32) | f.dwLowDateTime as u64; let (mut idle, mut kernel, mut user) = (FILETIME::default(), FILETIME::default(), FILETIME::default());
+        if GetSystemTimes(Some(&mut idle), Some(&mut kernel), Some(&mut user)).is_ok() { let now = (t(idle), t(kernel) + t(user)); let all = now.1.saturating_sub(self.times.1).max(1) as f32; self.d.cpu = (100.0 * (1.0 - now.0.saturating_sub(self.times.0) as f32 / all)).clamp(0.0, 100.0); self.times = now; }
+        let mut m = MEMORYSTATUSEX { dwLength: std::mem::size_of::<MEMORYSTATUSEX>() as u32, ..Default::default() }; if GlobalMemoryStatusEx(&mut m).is_ok() { self.d.mem = (m.ullTotalPhys - m.ullAvailPhys, m.ullTotalPhys); }
+        self.d.up = GetTickCount64() / 1000; self.d.drives = crate::hard::disks().into_iter().take(8).collect();
     }
 
     /// Takes over what the threads found, without ever waiting for them.
@@ -330,16 +342,21 @@ impl Widgets {
     }
 
     unsafe fn system(&self, c: &Card) {
-        let f = &self.f; c.glass(292.0);
+        let f = &self.f; c.glass(if self.still { 200.0 } else { 292.0 });
         c.text(tr("This PC", "Acest PC"), &f.head, 22.0, 14.0, 140.0, 24.0, WHITE, 0.95);
         let up = self.d.up; if up > 0 { let (days, h, m) = (up / 86400, up / 3600 % 24, up / 60 % 60); let on = tr("On for", "Pornit de"); let s = if days > 0 { format!("{on} {days} {} {h} h", tr("d", "z")) } else if h > 0 { format!("{on} {h} h {m} min") } else { format!("{on} {m} min") }; c.text(&s, &f.small_right, 150.0, 14.0, 168.0, 24.0, MUTED, 1.0); }
         let gb = 1073741824.0;
         for (i, (name, ink)) in [(tr("Processor", "Procesor"), TEAL), (tr("Graphics", "Grafică"), VIOLET), (tr("Memory", "Memorie"), BLUE)].into_iter().enumerate() {
-            let x = 62.0 + i as f32 * 108.0; let y = 90.0; let v = self.ring[i]; let known = i != 1 || self.d.gpu.is_some();
+            if self.still && i == 1 { continue; } let x = if self.still { 116.0 + i as f32 * 54.0 } else { 62.0 + i as f32 * 108.0 }; let y = 90.0; let v = self.ring[i]; let known = i != 1 || self.d.gpu.is_some();
             if let Ok(track) = self.arc(c.rt, c.p(x, y), 40.0 * c.k, 1.0) { c.rt.DrawGeometry(&track, c.ink(WHITE, 0.085), 8.0 * c.k, &self.round); }
             if known { if let Ok(a) = self.arc(c.rt, c.p(x, y), 40.0 * c.k, (v / 100.0).clamp(0.006, 1.0)) { for (w, al) in [(19.0, 0.055), (15.0, 0.08), (11.5, 0.12)] { c.rt.DrawGeometry(&a, c.ink(ink, al), w * c.k, &self.round); } c.rt.DrawGeometry(&a, c.ink(ink, 1.0), 8.0 * c.k, &self.round); } }
             c.text(&if known { format!("{:.0}%", v) } else { "?".into() }, &f.number, x - 40.0, y - 15.0, 80.0, 30.0, WHITE, 0.96);
             c.text(name, &f.small_mid, x - 54.0, 130.0, 108.0, 20.0, MUTED, 1.0);
+        }
+        if self.still {
+            c.round(22.0, 163.0, 296.0, 1.0, 0.0, WHITE, 0.09);
+            if self.d.mem.1 > 0 { c.text(&if words::ro() { format!("{} din {:.0} GB memorie", format!("{:.1}", self.d.mem.0 as f64 / gb).replace('.', ","), self.d.mem.1 as f64 / gb) } else { format!("{:.1} of {:.0} GB memory", self.d.mem.0 as f64 / gb, self.d.mem.1 as f64 / gb) }, &f.small, 22.0, 172.0, 160.0, 20.0, MUTED, 1.0); }
+            self.free_space(c, 172.0); return;
         }
         // the last minute
         for q in 0..3 { c.round(22.0, 164.0 + q as f32 * 29.0, 296.0, 1.0, 0.0, WHITE, 0.055); }
@@ -353,8 +370,9 @@ impl Widgets {
         if self.d.mem.1 > 0 { c.text(&if words::ro() { format!("{} din {:.0} GB memorie", format!("{:.1}", self.d.mem.0 as f64 / gb).replace('.', ","), self.d.mem.1 as f64 / gb) } else { format!("{:.1} of {:.0} GB memory", self.d.mem.0 as f64 / gb, self.d.mem.1 as f64 / gb) }, &f.small_right, 130.0, 226.0, 188.0, 20.0, MUTED, 0.75); }
         c.round(22.0, 253.0, 296.0, 1.0, 0.0, WHITE, 0.09);
         if let Some((_, t)) = self.d.gpu { c.dot(27.0, 272.0, 3.5, if t >= 83 { 0xFF8A70 } else { VIOLET }, 1.0); c.text(&if t > 0 { format!("{} {t} \u{00B0}C", tr("Graphics card", "Placă video")) } else { tr("Graphics card", "Placă video").to_string() }, &f.small, 38.0, 262.0, 150.0, 20.0, WHITE, 0.88); }
-        let sys = crate::hard::system_drive(); if let Some((_, free, _)) = self.d.drives.iter().find(|d| d.0 == sys) { c.text(&format!("{:.0} {} {sys}", *free as f64 / gb, tr("GB free on", "GB liberi pe")), &f.small_right, 170.0, 262.0, 148.0, 20.0, WHITE, 0.88); }
+        self.free_space(c, 262.0);
     }
+    unsafe fn free_space(&self, c: &Card, y: f32) { let sys = crate::hard::system_drive(); if let Some((_, free, _)) = self.d.drives.iter().find(|d| d.0 == sys) { c.text(&format!("{:.0} {} {sys}", *free as f64 / 1073741824.0, tr("GB free on", "GB liberi pe")), &self.f.small_right, 170.0, y, 148.0, 20.0, WHITE, 0.88); } }
 
     fn glide(&mut self, dt: f32) {
         let want = [self.d.cpu, self.d.gpu.map(|g| g.0).unwrap_or(0.0), if self.d.mem.1 > 0 { self.d.mem.0 as f32 / self.d.mem.1 as f32 * 100.0 } else { 0.0 }];
@@ -407,7 +425,7 @@ impl Widgets {
         // the colour glides from one cover to the next
         let goal = [(self.tint >> 16) & 255, (self.tint >> 8) & 255, self.tint & 255].map(|v| v as f32 / 255.0); for i in 0..3 { self.tint_now[i] = ease(self.tint_now[i], goal[i], 4.0); }
         let ink = self.tint_now.iter().fold(0u32, |a, v| (a << 8) | (v * 255.0).round() as u32);
-        let down = GetAsyncKeyState(VK_LBUTTON.0 as i32) < 0; let mut hot = None;
+        let down = self.forced.unwrap_or_else(|| GetAsyncKeyState(VK_LBUTTON.0 as i32) < 0); let mut hot = None;
         for (i, (x, r)) in BUTTONS.into_iter().enumerate() {
             let p = c.p(x, 95.0); if free && c.a > 0.8 && (mouse.0 - p.x).hypot(mouse.1 - p.y) < (r + 3.0) * c.k { hot = Some(i); }
             self.hover[i] = ease(self.hover[i], (hot == Some(i)) as u8 as f32, 16.0);
@@ -463,9 +481,9 @@ impl Widgets {
     pub unsafe fn draw(&mut self, rt: &ID2D1RenderTarget, br: &ID2D1SolidColorBrush, (w, h): (f32, f32), mouse: (f32, f32), free: bool, dt: f32, now: f32, _beat: f32) {
         self.link.seen.store(self.link.start.elapsed().as_millis() as u64, Relaxed);
         self.gather(rt, now);
-        self.age += dt;
+        self.age += dt; if self.still { self.poll(); self.age = 100.0; }
         let k = self.k; let t = today();
-        let want = if mouse.0 < 0.0 { (0.0, 0.0) } else { ((mouse.0 / w - 0.5) * 2.0, (mouse.1 / h - 0.5) * 2.0) };
+        let want = if mouse.0 < 0.0 || self.still { (0.0, 0.0) } else { ((mouse.0 / w - 0.5) * 2.0, (mouse.1 / h - 0.5) * 2.0) };
         let q = 1.0 - (-3.0 * dt).exp(); self.mouse.0 += (want.0.clamp(-1.0, 1.0) - self.mouse.0) * q; self.mouse.1 += (want.1.clamp(-1.0, 1.0) - self.mouse.1) * q;
         let (px, py) = (-self.mouse.0 * 5.0 * k, -self.mouse.1 * 5.0 * k);
         // the music card stays while something plays, and ten seconds longer
@@ -484,7 +502,7 @@ impl Widgets {
         let card = |order: f32, x: f32, y: f32| { let e = (self.age - 0.15 - order * 0.11) / 0.6; Card { rt, br, x: x + px, y: y + py + (1.0 - pop(e)) * 34.0 * k, k, a: (e * 1.6).clamp(0.0, 1.0) } };
         let (left, right) = (56.0 * k, w - (56.0 + WIDTH) * k);
         let top = 92.0 * k;
-        let system = card(0.0, left, top); let drives = card(2.0, left, top + 308.0 * k);
+        let system = card(0.0, left, top); let drives = card(2.0, left, top + if self.still { 216.0 } else { 308.0 } * k);
        
         let mut music = card(1.0, right, top); music.x += (1.0 - self.show) * 70.0 * k; music.a *= self.show.clamp(0.0, 1.0);
         let lift = self.show.clamp(-0.1, 1.1) * 240.0;
@@ -495,16 +513,16 @@ impl Widgets {
         let grow = (self.age.min(2.6) * 40.0) as u32; let date = (t.wYear, t.wMonth, t.wDay);
         let mut l = std::mem::take(&mut self.layers);
         if self.d.mem.1 > 0 && look.pc {
-            self.glide(dt);
+            self.glide(if self.still { 100.0 } else { dt });
             let shift = self.d.at.map(|a| (a.elapsed().as_secs_f32().min(1.0) * 8.0) as u8).unwrap_or(0);
             let gb = |v: u64| v * 10 / (1 << 30);
             let k = key((self.ring.map(|r| (r * 2.0).round() as u32), shift, self.d.history.len(), self.d.up / 60, self.d.gpu.map(|g| g.1), gb(self.d.mem.0), self.d.drives.iter().find(|d| d.0 == crate::hard::system_drive()).map(|d| gb(d.1))));
-            layer(&mut l[0], &system, 292.0, k, 90, |c| self.system(c));
+            layer(&mut l[0], &system, if self.still { 200.0 } else { 292.0 }, k, 90, |c| self.system(c));
         }
         if !self.d.drives.is_empty() && look.pc { let h = 50.0 + self.d.drives.len() as f32 * 44.0; layer(&mut l[1], &drives, h, key((self.d.drives.iter().map(|d| (d.0, d.1 >> 27, d.2)).collect::<Vec<_>>(), grow)), 0, |c| self.drives(c)); }
         if look.cal {
             // arrows turn the month, the name goes back to today, a day opens its notes
-            let down = GetAsyncKeyState(VK_LBUTTON.0 as i32) < 0; let near = |x: f32, y: f32, r: f32| { let p = calendar.p(x, y); (mouse.0 - p.x).abs() < r * k && (mouse.1 - p.y).abs() < r * k }; let lead = (first + 3).rem_euclid(7); let mut hot = None;
+            let down = self.forced.unwrap_or_else(|| GetAsyncKeyState(VK_LBUTTON.0 as i32) < 0); self.calendar_at = calendar.r(0.0, 0.0, WIDTH, 84.0 + rows as f32 * 33.0); let near = |x: f32, y: f32, r: f32| { let p = calendar.p(x, y); (mouse.0 - p.x).abs() < r * k && (mouse.1 - p.y).abs() < r * k }; let lead = (first + 3).rem_euclid(7); let mut hot = None;
             if free && calendar.a > 0.8 { if near(WIDTH - 66.0, 26.0, 15.0) { hot = Some(-1); } else if near(WIDTH - 34.0, 26.0, 15.0) { hot = Some(-2); } else if near(90.0, 26.0, 13.0) || near(40.0, 26.0, 13.0) || near(65.0, 26.0, 13.0) || near(130.0, 26.0, 13.0) { hot = Some(-3); } else { for d in 0..next - first { let q = lead + d; if near(44.0 + (q % 7) as f32 * 42.0, 86.0 + (q / 7) as f32 * 33.0, 16.0) { hot = Some(d + 1); } } } }
             if down && !self.was { self.tap = hot; }
             if !down && self.was { if let Some(p) = self.tap.take() { if hot == Some(p) { match p { -1 => self.month -= 1, -2 => self.month += 1, -3 => self.month = 0, d => crate::settings::open_day(vy as u32 * 10000 + vm * 100 + d as u32) } } } }
@@ -514,7 +532,7 @@ impl Widgets {
         layer(&mut l[4], &season, 108.0, key((date, t.wHour, grow)), 0, |c| self.season(c, &t));
         self.layers = l;
         if music.a > 0.01 && !self.music.title.is_empty() { self.playing(&music, mouse, free, dt); } else { self.press = None; }
-        self.was = GetAsyncKeyState(VK_LBUTTON.0 as i32) < 0;
+        self.was = self.forced.unwrap_or_else(|| GetAsyncKeyState(VK_LBUTTON.0 as i32) < 0);
     }
 }
 

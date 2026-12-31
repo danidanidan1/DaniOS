@@ -9,12 +9,13 @@ Stop-DaniOS $folder
 # so that the next start does not turn them on again
 $look = Join-Path $folder 'look.txt'
 if (Test-Path -LiteralPath $look) {
-    $keep = @(Get-Content -LiteralPath $look | Where-Object { $_ -notmatch '^(bar|wall|start|lock|volume|toasts)=' -and $_.Trim() })
-    [System.IO.File]::WriteAllLines($look, [string[]](@('bar=0', 'wall=0', 'start=0', 'lock=0', 'volume=0', 'toasts=0') + $keep))
+    $keep = @(Get-Content -LiteralPath $look | Where-Object { $_ -notmatch '^(bar|wall|start|lock|volume|toasts|mixer|kept)=' -and $_.Trim() })
+    [System.IO.File]::WriteAllLines($look, [string[]](@('bar=0', 'wall=0', 'start=0', 'lock=0', 'volume=0', 'toasts=0', 'mixer=0') + $keep))
 }
 
 Restore-Taskbar $folder
 Restore-Icons $folder
+[void](Restore-Wallpaper $folder)
 if (Restore-LockScreen $folder) {
     # forget the last theme picture, so that switching the lock screen on again works
     foreach ($name in 'lock.txt', 'lock-before.png') {

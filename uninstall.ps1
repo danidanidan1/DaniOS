@@ -25,6 +25,7 @@ if ($entry -and $entry.ToLower().Contains(($dest + '\').ToLower())) {
 # these need DaniMixer.exe, so they come before any file is removed
 Restore-Taskbar $dest
 Restore-Icons $dest
+$wallBack = Restore-Wallpaper $dest
 $lockBack = Restore-LockScreen $dest
 
 # what the installer copied, and what the programs wrote themselves
@@ -32,6 +33,16 @@ $settings = @('look.txt', 'apps.txt', 'start.txt', 'calendar.txt', 'view.txt')
 $files = @(Get-Content -LiteralPath $list) + @('crash.log', 'wall.log', 'lock.txt', 'calendar.new')
 $files += @(Get-ChildItem -LiteralPath $dest -File -Filter '*.new' | Where-Object { $_.Name -like 'look.*' } | ForEach-Object { $_.Name })
 $files += @(Get-ChildItem -LiteralPath $dest -File -Filter 'lock-*.png' | Where-Object { $_.Name -ne 'lock-before.png' } | ForEach-Object { $_.Name })
+# the note about the old wallpaper (and our picture, still in use otherwise) goes only after the old one is back
+if ($wallBack) {
+    $files += 'wallpaper-before.txt'
+    $files += @(Get-ChildItem -LiteralPath $dest -File -Filter 'desktop-*.png' | ForEach-Object { $_.Name })
+}
+# the Start menu entry, if it is ours
+$link = Join-Path ([Environment]::GetFolderPath('Programs')) 'DaniOS Settings.lnk'
+if ((Test-Path -LiteralPath $link) -and (New-Object -ComObject WScript.Shell).CreateShortcut($link).TargetPath.StartsWith($dest + '\', [StringComparison]::OrdinalIgnoreCase)) {
+    Remove-Item -LiteralPath $link -Force -Confirm:$false
+}
 # the saved lock screen picture goes only after it is back in place
 if ($lockBack) { $files += 'lock-before.png' }
 

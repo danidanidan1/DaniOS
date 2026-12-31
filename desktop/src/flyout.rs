@@ -82,7 +82,7 @@ thread_local!(static S: RefCell<Option<St>> = const { RefCell::new(None) });
 fn with<R>(f: impl FnOnce(&mut St) -> R) -> Option<R> { S.with(|s| s.try_borrow_mut().ok().and_then(|mut s| s.as_mut().map(f))) }
 fn rc(x: f32, y: f32, w: f32, h: f32) -> D2D_RECT_F { D2D_RECT_F { left: x, top: y, right: x + w, bottom: y + h } }
 /// A damped spring from where it is towards `to`; false once it has arrived.
-fn spring(k: &mut f32, v: &mut f32, to: f32, dt: f32, (st, da): (f32, f32)) -> bool { for _ in 0..8 { let q = dt / 8.0; *v += ((to - *k) * st - *v * da) * q; *k += *v * q; } if (*k - to).abs() < 0.003 && v.abs() < 0.03 { *k = to; *v = 0.0; } *k != to }
+fn spring(k: &mut f32, v: &mut f32, to: f32, dt: f32, (st, da): (f32, f32)) -> bool { if crate::look::quick() { *k = to; *v = 0.0; return false; } for _ in 0..8 { let q = dt / 8.0; *v += ((to - *k) * st - *v * da) * q; *k += *v * q; } if (*k - to).abs() < 0.003 && v.abs() < 0.03 { *k = to; *v = 0.0; } *k != to }
 unsafe fn work_area() -> RECT { let mut a = RECT::default(); let _ = SystemParametersInfoW(SPI_GETWORKAREA, 0, Some(&mut a as *mut _ as _), Default::default()); a }
 
 // ---------- drawing ----------
@@ -220,7 +220,7 @@ impl St {
         if game || self.cards.is_empty() { if self.cg.is_some() || !self.cards.is_empty() { self.hide_cards(); } return false; }
         let mut p = POINT::default(); let _ = GetCursorPos(&mut p); let over = if IsWindowVisible(self.stack).as_bool() && WindowFromPoint(p) == self.stack { let _ = ScreenToClient(self.stack, &mut p); self.hit(p.x as f32 / self.cs, p.y as f32 / self.cs) } else { None };
         if over != self.over { self.over = over; self.redraw = true; }
-        let mut moving = false; let mut slot = 0.0; let q = 1.0 - (-18.0 * dt).exp();
+        let mut moving = false; let mut slot = 0.0; let q = if crate::look::quick() { 1.0 } else { 1.0 - (-18.0 * dt).exp() };
         for c in &mut self.cards {
             let passed = c.stamp.elapsed().as_secs_f32(); c.stamp = Instant::now(); if over.map(|o| o.0) != Some(c.t.id) { c.left -= passed; } if c.left <= 0.0 { c.leaving = true; }
             moving |= spring(&mut c.k, &mut c.v, if c.leaving { 0.0 } else { 1.0 }, dt, if c.leaving { (260.0, 32.0) } else { (330.0, 30.0) });
@@ -289,6 +289,7 @@ pub fn spawn() { std::thread::spawn(|| unsafe { let _ = run(); }); }
 /// A switch in look.txt was changed.
 pub fn follow() { unsafe { if let Ok(h) = FindWindowW(w!("DaniFlyout"), w!("DaniVolume")) { post(h.0 as isize, CONFIG); } } }
 
+pub fn hold() -> Result<()> { unsafe { let (pill, stack) = windows_new(w!("DaniFlyoutTest"))?; let s = St::new(pill, stack)?; S.with(|x| *x.borrow_mut() = Some(s)); } Ok(()) }
 /// --flyout-shot NAME: pictures of both with made-up content, drawn without showing a window. Changes nothing.
 pub fn test(out: &str) -> Result<()> {
     unsafe {

@@ -82,6 +82,9 @@ jobs:
       - name: Test task manager
         working-directory: tasks
         run: cargo test --locked
+      - name: Test launcher
+        working-directory: launcher
+        run: cargo test --locked
       - name: Hardware test this_pc (allowed to fail, runners have no graphics card)
         working-directory: desktop
         continue-on-error: true

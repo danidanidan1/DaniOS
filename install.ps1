@@ -1,7 +1,18 @@
 # Installs DaniOS for the current user only, without administrator rights.
 #   .\install.ps1              copy the built files and start
 #   .\install.ps1 -Autostart   also start with Windows
-param([switch]$Autostart)
+#   .\install.ps1 -Look basic   normal Windows with only our picture as wallpaper and a clear taskbar
+#   .\install.ps1 -Look simple  our desktop with a still picture and little memory (short: -Simple), for weak PCs
+#   .\install.ps1 -Look fancy   our desktop with the moving background
+#   .\install.ps1 -NoTasks      without the task manager (same as -TaskManager Off)
+# -Look DaniOS means our desktop: fancy, or simple together with -Simple.
+param(
+    [switch]$Autostart,
+    [switch]$Simple,
+    [ValidateSet('basic', 'simple', 'fancy', 'DaniOS')][string]$Look,
+    [ValidateSet('On', 'Off')][string]$TaskManager,
+    [switch]$NoTasks
+)
 $ErrorActionPreference = 'Stop'
 
 $dist = Join-Path $PSScriptRoot 'dist'
@@ -22,6 +33,12 @@ if (Test-Path -LiteralPath $list) { $installed = @(Get-Content -LiteralPath $lis
 foreach ($file in Get-ChildItem -LiteralPath $dist -Recurse -File) {
     $rel = $file.FullName.Substring($dist.Length + 1)
     $to = Join-Path $dest $rel
+    if ($rel -ieq 'DaniTasks.exe' -and ($NoTasks -or $TaskManager -eq 'Off')) {
+        # left out: also take away the one an earlier install put there
+        if (($installed -contains $rel) -and (Test-Path -LiteralPath $to)) { Remove-Item -LiteralPath $to -Force -Confirm:$false }
+        $installed = @($installed | Where-Object { $_ -ne $rel })
+        continue
+    }
     New-Item -ItemType Directory -Force (Split-Path $to -Parent) | Out-Null
     try {
         Copy-Item -LiteralPath $file.FullName -Destination $to -Force
@@ -34,12 +51,31 @@ foreach ($file in Get-ChildItem -LiteralPath $dist -Recurse -File) {
 }
 
 # First install: everything that changes the look or behaviour of Windows starts switched off.
-$look = Join-Path $dest 'look.txt'
-if (-not (Test-Path -LiteralPath $look)) {
-    [System.IO.File]::WriteAllLines($look, [string[]]@('bar=0', 'wall=0', 'start=0', 'lock=0', 'volume=0', 'toasts=0'))
+$settings = Join-Path $dest 'look.txt'
+if (-not (Test-Path -LiteralPath $settings)) {
+    [System.IO.File]::WriteAllLines($settings, [string[]]@('bar=0', 'wall=0', 'start=0', 'lock=0', 'volume=0', 'toasts=0'))
     if ($installed -notcontains 'look.txt') { $installed += 'look.txt' }
 }
 [System.IO.File]::WriteAllLines($list, [string[]]$installed)
+
+# Without a choice a weak PC still gets the simple look by itself on a first start.
+$choice = ''
+if ($Look -and $Look -ne 'DaniOS') { $choice = $Look.ToLower() }
+elseif ($Simple) { $choice = 'simple' }
+elseif ($Look -eq 'DaniOS') { $choice = 'fancy' }
+elseif (@(Get-Content -LiteralPath $settings) -contains 'basic=1') { $choice = 'basic' }   # again after uninstall -KeepSettings
+if ($choice) { Start-Process -FilePath $exe -ArgumentList '--look', $choice -Wait }
+
+# a way to the settings that works also when nothing of ours is running
+$link = Join-Path ([Environment]::GetFolderPath('Programs')) 'DaniOS Settings.lnk'
+$shell = New-Object -ComObject WScript.Shell
+if (-not (Test-Path -LiteralPath $link)) {
+    $shortcut = $shell.CreateShortcut($link)
+    $shortcut.TargetPath = $exe
+    $shortcut.Arguments = '--settings'
+    $shortcut.WorkingDirectory = $dest
+    $shortcut.Save()
+}
 
 if ($Autostart) {
     # the same entry the "Start with Windows" switch inside the program uses

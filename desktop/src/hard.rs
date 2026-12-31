@@ -50,5 +50,18 @@ pub fn system_drive() -> char { std::env::var("SystemDrive").ok().and_then(|s| s
 /// "c:\windows\" on most PCs, always in lower case.
 pub fn windows_dir() -> &'static str { static D: std::sync::OnceLock<String> = std::sync::OnceLock::new(); D.get_or_init(|| std::env::var("SystemRoot").unwrap_or_else(|_| "C:\\Windows".into()).to_lowercase().trim_end_matches('\\').to_string() + "\\") }
 #[test] fn this_pc() { let d = disks(); println!("disks {d:?}"); assert!(d.iter().any(|x| x.0 == system_drive()) && d.iter().all(|x| x.1 <= x.2)); let e = Engines::open().expect("counter"); std::thread::sleep(std::time::Duration::from_millis(1000)); let t = std::time::Instant::now(); let r = e.read(); println!("graphics {r:?} in {:?}", t.elapsed()); assert!(r.is_some_and(|v| (0.0..=100.0).contains(&v))); assert!(windows_dir().ends_with("\\windows\\")); }
+/// Simple look: the drawing library keeps no worker threads and hands its spare memory back after use.
+pub fn lean() -> windows::Win32::Graphics::Direct3D11::D3D11_CREATE_DEVICE_FLAG { use windows::Win32::Graphics::Direct3D11::*; if crate::look::quick() { D3D11_CREATE_DEVICE_PREVENT_INTERNAL_THREADING_OPTIMIZATIONS } else { D3D11_CREATE_DEVICE_FLAG(0) } }
+pub fn trim(x: &windows::Win32::Graphics::Direct3D11::ID3D11DeviceContext) { if !crate::look::quick() { return; } use windows::core::Interface; unsafe { x.ClearState(); x.Flush(); if let Ok(d) = x.GetDevice().and_then(|d| d.cast::<windows::Win32::Graphics::Dxgi::IDXGIDevice3>()) { d.Trim(); } } }
+/// This program's own memory, for the measuring switches.
+pub fn memory() -> String { use windows::Win32::System::{ProcessStatus::*, Threading::GetCurrentProcess}; std::thread::sleep(std::time::Duration::from_millis(800)); unsafe { let mut m = PROCESS_MEMORY_COUNTERS_EX::default(); let _ = K32GetProcessMemoryInfo(GetCurrentProcess(), &mut m as *mut _ as *mut PROCESS_MEMORY_COUNTERS, std::mem::size_of_val(&m) as u32); format!("private {:.1} MB, working set {:.1} MB", m.PrivateUsage as f64 / 1048576.0, m.WorkingSetSize as f64 / 1048576.0) } }
+/// A PC that should start with the simple look: up to 4 GB of memory, up to 2 processors, or no working graphics driver.
+fn is_weak(memory: u64, processors: usize, no_card: bool) -> bool { memory <= 9 << 29 || processors <= 2 || no_card }
+pub fn weak() -> bool { use windows::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX}; use windows::Win32::Graphics::Dxgi::*; unsafe {
+    let mut m = MEMORYSTATUSEX { dwLength: std::mem::size_of::<MEMORYSTATUSEX>() as u32, ..Default::default() }; let memory = if GlobalMemoryStatusEx(&mut m).is_ok() { m.ullTotalPhys } else { u64::MAX };
+    // without a driver there is only Windows' own "Basic Render Driver" (vendor 0x1414, device 0x8C)
+    let mut card = false; if let Ok(f) = CreateDXGIFactory1::<IDXGIFactory1>() { let mut i = 0; while let Ok(a) = f.EnumAdapters1(i) { i += 1; if let Ok(d) = a.GetDesc1() { card |= d.Flags & DXGI_ADAPTER_FLAG_SOFTWARE.0 as u32 == 0 && !(d.VendorId == 0x1414 && d.DeviceId == 0x8C); } } }
+    is_weak(memory, std::thread::available_parallelism().map(|n| n.get()).unwrap_or(8), !card) } }
+#[test] fn weak_pcs() { let g = 1u64 << 30; assert!(is_weak(4 * g, 8, false) && is_weak(16 * g, 2, false) && is_weak(16 * g, 8, true) && !is_weak(8 * g, 4, false)); }
 /// The graphics card; DANI_WARP=1 draws on the processor, for tests of a PC without a working driver.
-pub fn driver() -> windows::Win32::Graphics::Direct3D::D3D_DRIVER_TYPE { use windows::Win32::Graphics::Direct3D::*; if std::env::var_os("DANI_WARP").is_some() { D3D_DRIVER_TYPE_WARP } else { D3D_DRIVER_TYPE_HARDWARE } }
+pub fn driver() -> windows::Win32::Graphics::Direct3D::D3D_DRIVER_TYPE { use windows::Win32::Graphics::Direct3D::*; if std::env::var_os("DANI_WARP").is_some() || crate::look::quick() { D3D_DRIVER_TYPE_WARP } else { D3D_DRIVER_TYPE_HARDWARE } }

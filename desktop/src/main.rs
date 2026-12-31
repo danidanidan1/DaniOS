@@ -3,6 +3,7 @@
 #![windows_subsystem = "windows"]
 mod audio;
 mod bar;
+mod basic;
 mod dock;
 mod flyout;
 mod front;
@@ -28,7 +29,9 @@ use windows::Win32::UI::{HiDpi::*, Input::KeyboardAndMouse::*, Shell::*, Windows
 
 /// What is shown for a group; KINDS itself stays English because apps.txt is written with it.
 fn kind_name(k: usize) -> &'static str { [tr("Game", "Joc"), tr("Music", "Muzică"), "Chat", tr("Other", "Altele")][k] }
-const TRAY: u32 = WM_APP + 1;
+pub const TRAY: u32 = WM_APP + 1;
+/// The look (fancy or simple) was changed in look.txt.
+pub const RELOOK: u32 = WM_APP + 3;
 pub const OPEN: u32 = WM_APP + 2;
 const COL: [u32; 4] = [0x5BC88A, 0xF2A65A, 0x7FA9F5, 0xA9B0BA];
 const WIDTH: f32 = 400.0;
@@ -101,7 +104,7 @@ impl App {
     unsafe fn gfx(&mut self) -> Result<()> {
         if self.g.is_some() { return Ok(()); }
         let mut r = RECT::default(); GetClientRect(self.hwnd, &mut r)?; let d = self.dpi() * 96.0;
-        let rt = self.d2.CreateHwndRenderTarget(&D2D1_RENDER_TARGET_PROPERTIES { dpiX: d, dpiY: d, pixelFormat: D2D1_PIXEL_FORMAT { format: DXGI_FORMAT_B8G8R8A8_UNORM, alphaMode: D2D1_ALPHA_MODE_PREMULTIPLIED }, ..Default::default() }, &D2D1_HWND_RENDER_TARGET_PROPERTIES { hwnd: self.hwnd, pixelSize: D2D_SIZE_U { width: r.right as u32, height: r.bottom as u32 }, presentOptions: D2D1_PRESENT_OPTIONS_IMMEDIATELY })?;
+        let rt = self.d2.CreateHwndRenderTarget(&D2D1_RENDER_TARGET_PROPERTIES { r#type: if look::quick() { D2D1_RENDER_TARGET_TYPE_SOFTWARE } else { D2D1_RENDER_TARGET_TYPE_DEFAULT }, dpiX: d, dpiY: d, pixelFormat: D2D1_PIXEL_FORMAT { format: DXGI_FORMAT_B8G8R8A8_UNORM, alphaMode: D2D1_ALPHA_MODE_PREMULTIPLIED }, ..Default::default() }, &D2D1_HWND_RENDER_TARGET_PROPERTIES { hwnd: self.hwnd, pixelSize: D2D_SIZE_U { width: r.right as u32, height: r.bottom as u32 }, presentOptions: D2D1_PRESENT_OPTIONS_IMMEDIATELY })?;
         let br = rt.CreateSolidColorBrush(&D2D1_COLOR_F { r: 1.0, g: 1.0, b: 1.0, a: 1.0 }, None)?; rt.SetTextAntialiasMode(D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE); self.g = Some(Gfx { rt, br, icons: HashMap::new() }); Ok(())
     }
     /// One slider: track, filled part, live level, knob.
@@ -160,7 +163,7 @@ impl App {
 }
 
 fn with<R>(f: impl FnOnce(&mut App) -> R) -> Option<R> { APP.with(|a| a.try_borrow_mut().ok().and_then(|mut a| a.as_mut().map(f))) }
-unsafe fn timers(h: HWND, on: bool) { if on { SetTimer(h, 1, 1000, None); SetTimer(h, 2, 66, None); } else { let _ = KillTimer(h, 1); let _ = KillTimer(h, 2); } }
+unsafe fn timers(h: HWND, on: bool) { if on { SetTimer(h, 1, 1000, None); if !look::quick() { SetTimer(h, 2, 66, None); } } else { let _ = KillTimer(h, 1); let _ = KillTimer(h, 2); } }
 static CREATED: AtomicU64 = AtomicU64::new(0);
 static CLOSED: AtomicU64 = AtomicU64::new(0);
 unsafe fn now() -> u64 { windows::Win32::System::SystemInformation::GetTickCount64() }
@@ -170,11 +173,13 @@ unsafe fn place(h: HWND, drop: f32) {
     let Some(hh) = with(|a| a.heights().1) else { return }; let (w, hh) = ((WIDTH * s) as i32, ((hh * s) as i32).min(a.bottom - a.top - (24.0 * s) as i32)); let m = (12.0 * s) as i32;
     let _ = SetWindowPos(h, HWND_TOPMOST, a.right - w - m, a.bottom - hh - m + (drop * s) as i32, w, hh, SWP_NOACTIVATE);
 }
-unsafe fn open(h: HWND) { with(|a| { a.au.age(); a.scan(); a.scroll = 0.0; a.opt = options(); }); place(h, 24.0); SLIDE.store(now(), Relaxed); let _ = ShowWindow(h, SW_SHOW); let _ = SetForegroundWindow(h); with(|a| a.redraw()); timers(h, true); SetTimer(h, 3, 10, None); }
+unsafe fn open(h: HWND) { with(|a| { a.au.age(); a.scan(); a.scroll = 0.0; a.opt = options(); }); let slide = !look::quick(); place(h, if slide { 24.0 } else { 0.0 }); SLIDE.store(now(), Relaxed); let _ = ShowWindow(h, SW_SHOW); let _ = SetForegroundWindow(h); with(|a| a.redraw()); timers(h, true); if slide { SetTimer(h, 3, 10, None); } }
 unsafe fn close(h: HWND) { if IsWindowVisible(h).as_bool() { timers(h, false); let _ = ShowWindow(h, SW_HIDE); CLOSED.store(now(), Relaxed); with(|a| { a.g = None; a.drag = None; a.hover = None; }); } }
 unsafe fn set_autostart(on: bool) { if !on { let _ = RegDeleteKeyValueW(HKEY_CURRENT_USER, RUN, w!("DaniMixer")); } else { let v: Vec<u16> = exe().encode_utf16().chain([0]).collect(); let _ = RegSetKeyValueW(HKEY_CURRENT_USER, RUN, w!("DaniMixer"), REG_SZ.0, Some(v.as_ptr() as _), (v.len() * 2) as u32); } with(|a| { a.opt = options(); a.redraw(); }); }
 static SLIDE: AtomicU64 = AtomicU64::new(0);
 static INJECTED: AtomicU64 = AtomicU64::new(0);
+/// basic::plan() at the start of this program.
+static RUNNING: std::sync::OnceLock<(usize, bool, bool)> = std::sync::OnceLock::new();
 fn conf() -> std::path::PathBuf { std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.join("look.txt"))).unwrap_or_default() }
 fn options() -> [bool; 4] { let s = std::fs::read_to_string(conf()).unwrap_or_default(); [s.contains("bar=1"), s.contains("wall=1"), unsafe { autostart() }, !s.contains("start=0")] }
 fn bar_on(wait: u64) { std::thread::spawn(move || { std::thread::sleep(std::time::Duration::from_millis(wait)); unsafe { INJECTED.store(now(), Relaxed); } bar::set(true); }); }
@@ -187,13 +192,13 @@ pub fn flag(k: &str) -> bool { if k == "lock" { return std::fs::read_to_string(c
 pub fn drop_value(k: &str) { let Ok(s) = std::fs::read_to_string(conf()) else { return }; let k = format!("{k}="); if !s.lines().any(|l| l.starts_with(&k)) { return; } let t = conf().with_extension(format!("{}.new", std::process::id())); let s: String = s.lines().filter(|l| !l.starts_with(&k)).map(|l| format!("{l}\n")).collect(); if std::fs::write(&t, s).is_ok() && std::fs::rename(&t, conf()).is_err() { let _ = std::fs::remove_file(&t); } }
 pub fn set_flag(k: &str, on: bool) { set_value(k, on as usize); }
 pub fn set_value(k: &str, on: usize) { let s: String = std::fs::read_to_string(conf()).unwrap_or_default().lines().filter(|l| !l.starts_with(&format!("{k}="))).map(|l| format!("{l}\n")).collect(); let _ = std::fs::write(conf(), format!("{s}{k}={on}\n")); }
-fn tasks() { if let Some(f) = std::env::current_exe().ok().and_then(|p| Some(p.parent()?.join("DaniTasks.exe"))) { let _ = std::process::Command::new(f).spawn(); } }
+fn tasks() { if let Some(f) = std::env::current_exe().ok().and_then(|p| Some(p.parent()?.join("DaniTasks.exe"))) { if std::process::Command::new(f).spawn().is_err() { let _ = std::process::Command::new("taskmgr.exe").spawn(); } } }
 unsafe fn toggle(i: usize) { let o = options(); match i { 0 => { save(!o[0], o[1], o[3]); if o[0] { std::thread::spawn(|| bar::set(false)); } else { bar_on(0); } } 1 => { save(o[0], !o[1], o[3]); if o[1] { wall::stop(); } else { wall_on(); } } 3 => { save(o[0], o[1], !o[3]); start::set(!o[3]); } _ => set_autostart(!o[2]) } with(|a| { a.opt = options(); a.redraw(); }); }
 /// Explorer started again: icon back, taskbar clear again. If explorer died right after our part went in, leave the taskbar alone.
 unsafe fn explorer_back(h: HWND) { tray(h, true); let o = options(); if o[0] { let i = INJECTED.load(Relaxed); if i > 0 && now() - i < 60_000 { save(false, o[1], o[3]); } else { bar_on(4000); } } }
 fn exe() -> String { std::env::current_exe().map(|p| format!("\"{}\" --hidden", p.display())).unwrap_or_default() }
 unsafe fn autostart() -> bool { let mut n = 0u32; RegGetValueW(HKEY_CURRENT_USER, RUN, w!("DaniMixer"), RRF_RT_REG_SZ, None, None, Some(&mut n)).is_ok() }
-unsafe fn tray(h: HWND, add: bool) { let mut n = NOTIFYICONDATAW { cbSize: std::mem::size_of::<NOTIFYICONDATAW>() as u32, hWnd: h, uID: 1, uFlags: NIF_ICON | NIF_MESSAGE | NIF_TIP, uCallbackMessage: TRAY, hIcon: ico(), ..Default::default() }; for (i, c) in "Dani Mixer".encode_utf16().enumerate() { n.szTip[i] = c; } let _ = Shell_NotifyIconW(if add { NIM_ADD } else { NIM_DELETE }, &n); }
+pub unsafe fn tray(h: HWND, add: bool) { let mut n = NOTIFYICONDATAW { cbSize: std::mem::size_of::<NOTIFYICONDATAW>() as u32, hWnd: h, uID: 1, uFlags: NIF_ICON | NIF_MESSAGE | NIF_TIP, uCallbackMessage: TRAY, hIcon: ico(), ..Default::default() }; for (i, c) in "Dani Mixer".encode_utf16().enumerate() { n.szTip[i] = c; } let _ = Shell_NotifyIconW(if add { NIM_ADD } else { NIM_DELETE }, &n); }
 unsafe fn ico() -> HICON { GetModuleHandleW(None).ok().and_then(|m| LoadIconW(m, PCWSTR(1 as _)).ok()).or_else(|| LoadIconW(None, IDI_APPLICATION).ok()).unwrap_or_default() }
 
 unsafe extern "system" fn wndproc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
@@ -221,6 +226,7 @@ unsafe extern "system" fn wndproc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LR
         WM_MOUSEWHEEL => { let mut p = POINT { x: (lp.0 & 0xffff) as i16 as i32, y: ((lp.0 >> 16) & 0xffff) as i16 as i32 }; let _ = ScreenToClient(h, &mut p); let d = ((wp.0 >> 16) & 0xffff) as i16 as f32 / 120.0; with(|a| { let s = a.dpi(); match a.at(p.x as f32 / s, p.y as f32 / s) { Some((Act::Slide(t), _)) => { if let Some(v) = a.get(&t) { a.set(&t, v + d * 0.05); } } _ => a.scroll -= d * ROW } a.redraw(); }); }
         WM_HOTKEY => { if wp.0 == 9 { tasks(); } else if wp.0 == 8 { if IsWindowVisible(h).as_bool() { close(h) } else { open(h) } } else { with(|a| a.key(wp.0)); } }
         OPEN => open(h),
+        RELOOK => { if basic::plan() != *RUNNING.get_or_init(basic::plan) { again(h, wp.0); } }
         _ if m == CREATED.load(Relaxed) as u32 && m != 0 => explorer_back(h),
         TRAY => match lp.0 as u32 { WM_LBUTTONUP => { if !IsWindowVisible(h).as_bool() && now() - CLOSED.load(Relaxed) > 250 { open(h) } } WM_RBUTTONUP => { if let Ok(mn) = CreatePopupMenu() { let on = autostart(); let h_ = |s: &str| windows::core::HSTRING::from(s); let _ = AppendMenuW(mn, MF_STRING, 1, &h_(tr("Open", "Deschide"))); let _ = AppendMenuW(mn, if on { MF_STRING | MF_CHECKED } else { MF_STRING }, 2, &h_(tr("Start with Windows", "Pornește cu Windows"))); let _ = AppendMenuW(mn, MF_STRING, 3, &h_(tr("Quit", "Ieșire"))); let mut p = POINT::default(); let _ = GetCursorPos(&mut p); let _ = SetForegroundWindow(h);
             let c = TrackPopupMenu(mn, TPM_RETURNCMD | TPM_RIGHTBUTTON, p.x, p.y, 0, h, None).0; let _ = DestroyMenu(mn); match c { 1 => open(h), 2 => set_autostart(!on), 3 => { let _ = DestroyWindow(h); } _ => {} } } } _ => {} },
@@ -232,6 +238,17 @@ unsafe extern "system" fn wndproc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LR
     LRESULT(0)
 }
 
+/// A new look takes a fresh start: only then is the graphics driver's memory given back. The new program waits for this one to end.
+pub unsafe fn again(h: HWND, page: usize) {
+    let Ok(e) = std::env::current_exe() else { return };
+    if let Ok(c) = std::process::Command::new(e).args(["--hidden", "--after", &std::process::id().to_string(), "--page", &page.to_string()]).spawn() { let _ = AllowSetForegroundWindow(c.id()); let _ = DestroyWindow(h); }
+}
+/// Started by `again`: waits until the old program and its wallpaper are gone.
+unsafe fn after(pid: u32) {
+    use windows::Win32::System::Threading::{OpenMutexW, OpenProcess, WaitForSingleObject, PROCESS_SYNCHRONIZE, SYNCHRONIZATION_SYNCHRONIZE};
+    if let Ok(p) = OpenProcess(PROCESS_SYNCHRONIZE, false, pid) { WaitForSingleObject(p, 10_000); let _ = CloseHandle(p); }
+    for _ in 0..100 { let Ok(m) = OpenMutexW(SYNCHRONIZATION_SYNCHRONIZE, false, w!("DaniWall.One")) else { break }; let _ = CloseHandle(m); std::thread::sleep(std::time::Duration::from_millis(50)); }
+}
 fn main() -> Result<()> {
     unsafe {
         let args: Vec<String> = std::env::args().collect(); let test = args.get(1).map(|a| a == "--test").unwrap_or(false); let hidden = args.get(1).map(|a| a == "--hidden").unwrap_or(false);
@@ -240,16 +257,29 @@ fn main() -> Result<()> {
         if args.get(1).map(|a| a == "--start").unwrap_or(false) { return start::test(args.get(2).map(String::as_str).unwrap_or("start"), args.get(3).map(String::as_str).unwrap_or("")); }
         if args.get(1).map(|a| a == "--quit").unwrap_or(false) { if let Ok(h) = FindWindowW(w!("DaniMixer"), None) { let _ = PostMessageW(h, WM_COMMAND, WPARAM(3), LPARAM(0)); } else { wall::stop(); } return Ok(()); }
         if args.get(1).map(|a| a == "--taskbar").unwrap_or(false) { front::restore(); return Ok(()); }
+        // --look basic|simple|fancy and --simple on|off: for scripts; a running desktop changes right away
+        if args.get(1).map(|a| a == "--look" || a == "--simple").unwrap_or(false) { let v = args.get(2).map(|a| a.to_lowercase()).unwrap_or_default(); let new = if args[1] == "--look" { basic::NAMES.iter().position(|n| *n == v) } else { match v.as_str() { "on" => Some(1), "off" => Some(0), _ => None } }; let Some(new) = new else { std::process::exit(2) }; let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2); basic::apply(new); basic::tell(0); return Ok(()); }
+        if args.get(1).map(|a| a == "--wallpaper-back").unwrap_or(false) { std::process::exit(if basic::wallpaper_back() { 0 } else { 1 }); }
+        if args.get(1).map(|a| a == "--settings-window").unwrap_or(false) { let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2); basic::settings_alone(args.get(2).and_then(|a| a.parse().ok()).unwrap_or(0)); return Ok(()); }
+        if args.get(1).map(|a| a == "--apps").unwrap_or(false) { start::list_apps(); return Ok(()); }
+        if args.get(1).map(|a| a == "--calm-shot").unwrap_or(false) { return wall::calm_test(args.get(2).map(String::as_str).unwrap_or("calm")); }
+        if args.get(1).map(|a| a == "--keeper-memory").unwrap_or(false) { return basic::keeper_memory(args.get(2).map(String::as_str).unwrap_or("keeper.txt")); }
+        if args.get(1).map(|a| a == "--calm-memory").unwrap_or(false) { return calm_memory(args.get(2).map(String::as_str).unwrap_or("memory.txt")); }
         if args.get(1).map(|a| a == "--icons").unwrap_or(false) { dock::icons(true); return Ok(()); }
         if args.get(1).map(|a| a == "--flyout-shot").unwrap_or(false) { return flyout::test(args.get(2).map(String::as_str).unwrap_or("flyout")); }
         if args.get(1).map(|a| a == "--panel").unwrap_or(false) { return panel::test(args.get(2).map(String::as_str).unwrap_or("panel")); }
         if args.get(1).map(|a| a == "--lock-picture").unwrap_or(false) { let _ = CoInitializeEx(None, COINIT_MULTITHREADED); return lock::picture(args.get(2).map(String::as_str).unwrap_or("lock.png"), (1920, 1080)); }
         if args.get(1).map(|a| a == "--settings-shot").unwrap_or(false) { return settings::test(args.get(2).map(String::as_str).unwrap_or("settings")); }
-        if args.get(1).map(|a| a == "--settings").unwrap_or(false) { settings::open(); return Ok(()); }
+        if args.get(1).map(|a| a == "--settings").unwrap_or(false) { if FindWindowW(w!("DaniSettings"), None).is_ok() { settings::open(); } else { let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2); basic::settings_alone(0); } return Ok(()); }
         if args.get(1).map(|a| a == "--widgets-shot").unwrap_or(false) { return widgets::shot(&args[2..]); }
         if args.get(1).map(|a| a == "--dock").unwrap_or(false) { return front::test(args.get(2).map(String::as_str).unwrap_or("dock")); }
         if args.get(1).map(|a| a == "--wall").unwrap_or(false) { return wall::run(args.get(2).and_then(|a| Some((a.parse().ok()?, args.get(3)?.clone())))); }
+        let value = |k: &str| args.iter().position(|a| a == k).and_then(|i| args.get(i + 1)).and_then(|v| v.parse::<u32>().ok());
+        if let Some(pid) = value("--after") { after(pid); }
         let _m = CreateMutexW(None, true, w!("DaniMixer.One"))?; if !test && GetLastError() == ERROR_ALREADY_EXISTS { if let Ok(h) = FindWindowW(w!("DaniMixer"), None) { let _ = PostMessageW(h, OPEN, WPARAM(0), LPARAM(0)); } return Ok(()); }
+        // a first start on a weak PC begins with the simple look (the welcome page and settings change it)
+        if !test && look::number("welcome").is_none() && look::number("simple").is_none() && look::number("basic").is_none() && hard::weak() { set_value("simple", 1); }
+        if !test { let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2); let (look_now, whole, _) = *RUNNING.get_or_init(basic::plan); if look_now == 2 && !whole { return basic::keeper(hidden, value("--page")); } }
         CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok()?; let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         let inst: HINSTANCE = GetModuleHandleW(None)?.into(); let class = if test { w!("DaniMixerTest") } else { w!("DaniMixer") };
         RegisterClassExW(&WNDCLASSEXW { cbSize: std::mem::size_of::<WNDCLASSEXW>() as u32, style: CS_HREDRAW | CS_VREDRAW, lpfnWndProc: Some(wndproc), hInstance: inst, hIcon: ico(), hCursor: LoadCursorW(None, IDC_ARROW)?, lpszClassName: class, ..Default::default() });
@@ -259,15 +289,25 @@ fn main() -> Result<()> {
         let dark = BOOL(1); let _ = DwmSetWindowAttribute(h, DWMWA_USE_IMMERSIVE_DARK_MODE, &dark as *const _ as _, 4);
         let app = App::new(h)?; APP.with(|a| *a.borrow_mut() = Some(app));
         if test { return selftest(h, args.get(2).map(String::as_str).unwrap_or("test")); }
-        tray(h, true); let keys = [VK_UP, VK_DOWN, VK_RIGHT, VK_LEFT, VK_PRIOR, VK_NEXT, VK_M, VK_V, VK_T]; let mut ok = true; for (i, k) in keys.iter().enumerate() { let win = if hard::writes(k.0) { MOD_WIN } else { Default::default() }; ok &= RegisterHotKey(h, i as i32 + 1, if i >= 6 { MOD_CONTROL | MOD_ALT | MOD_NOREPEAT } else { MOD_CONTROL | MOD_ALT } | win, k.0 as u32).is_ok(); } with(|a| { a.keys_ok = ok; a.plus = [VK_M, VK_V, VK_T].map(|k| if hard::writes(k.0) { "Win+" } else { "" }); });
+        tray(h, true); let keys = [VK_UP, VK_DOWN, VK_RIGHT, VK_LEFT, VK_PRIOR, VK_NEXT, VK_M, VK_V, VK_T]; let mut ok = true; for (i, k) in keys.iter().enumerate().filter(|_| basic::keys()) { let win = if hard::writes(k.0) { MOD_WIN } else { Default::default() }; ok &= RegisterHotKey(h, i as i32 + 1, if i >= 6 { MOD_CONTROL | MOD_ALT | MOD_NOREPEAT } else { MOD_CONTROL | MOD_ALT } | win, k.0 as u32).is_ok(); } with(|a| { a.keys_ok = ok; a.plus = [VK_M, VK_V, VK_T].map(|k| if hard::writes(k.0) { "Win+" } else { "" }); });
         CREATED.store(RegisterWindowMessageW(w!("TaskbarCreated")) as u64, Relaxed); let o = options(); if o[0] { bar_on(if hidden { 6000 } else { 0 }); } if o[1] { wall_on(); } start::spawn(o[3]); front::spawn(); panel::spawn(); flyout::spawn(); settings::spawn(); lock::follow();
         std::thread::spawn(|| { std::thread::sleep(std::time::Duration::from_millis(900)); settings::welcome(); });
         if !hidden && look::number("welcome").is_some() { open(h); }
+        // back on the settings page the look was changed on (the welcome page comes by itself)
+        if let Some(p @ 1..=8) = value("--page") { std::thread::spawn(move || { std::thread::sleep(std::time::Duration::from_millis(900)); settings::open_day(p); }); }
         let mut m = MSG::default(); while GetMessageW(&mut m, None, 0, 0).as_bool() { let _ = TranslateMessage(&m); DispatchMessageW(&m); }
         APP.with(|a| *a.borrow_mut() = None); Ok(())
     }
 }
 
+/// --calm-memory FILE: what the main program holds at rest, with windows that are never shown. No hooks, keys or tray icon.
+unsafe fn calm_memory(out: &str) -> Result<()> {
+    CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok()?; let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+    let inst: HINSTANCE = GetModuleHandleW(None)?.into(); RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(wndproc), hInstance: inst, lpszClassName: w!("DaniMixerTest"), ..Default::default() });
+    let h = CreateWindowExW(WS_EX_TOOLWINDOW, w!("DaniMixerTest"), None, WS_POPUP, 0, 0, 10, 10, None, None, inst, None)?;
+    let app = App::new(h)?; APP.with(|a| *a.borrow_mut() = Some(app)); panel::hold()?; settings::hold()?; flyout::hold()?;
+    let mut log = format!("simple {}\nat rest: {}\n", look::quick(), hard::memory()); start::hold(&mut log)?; let _ = std::fs::write(out, log); Ok(())
+}
 /// --test NAME: writes every volume back unchanged, reads it again, and saves a picture of the window (drawn outside the screen).
 unsafe fn selftest(h: HWND, out: &str) -> Result<()> {
     let mut log = String::new(); let s = GetDpiForWindow(h).max(96) as f32 / 96.0; let hh = with(|a| { a.size.0 = 0.0; a.heights().1 }).unwrap_or(600.0); let _ = SetWindowPos(h, None, -6000, 0, (WIDTH * s) as i32, (hh * s) as i32, SWP_NOZORDER | SWP_NOACTIVATE); let _ = ShowWindow(h, SW_SHOWNOACTIVATE);

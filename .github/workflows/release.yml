@@ -33,6 +33,8 @@ jobs:
                    'CODE_OF_CONDUCT.md','docs','install.ps1','uninstall.ps1','back-to-normal',
                    'browser-boost','optimizer','iso','dist'
           foreach ($item in $items) { Copy-Item $item $name -Recurse }
+          # the launcher goes to the top of the zip (it checks the rest of dist\ by SHA-256, not itself)
+          Move-Item "$name/dist/DaniOS.exe" $name
           Compress-Archive -Path "$name\*" -DestinationPath "$name.zip"
           $hash = (Get-FileHash "$name.zip" -Algorithm SHA256).Hash.ToLower()
           "$hash  $name.zip" | Set-Content "$name.zip.sha256" -Encoding ascii

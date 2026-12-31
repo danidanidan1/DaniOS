@@ -45,13 +45,30 @@ unsafe fn scan() -> Option<Vec<Ent>> {
     let mut apps = go().unwrap_or_default(); apps.sort_by_key(|a| a.0.to_lowercase());
     for (n, id) in apps { if n.is_empty() || junk(&n, &id) { continue; } let p = format!("shell:AppsFolder\\{id}"); let m = minor(&n, &id); add(crate::dock::nice(std::path::Path::new(&format!("{n}.lnk"))), p.clone(), m, false, std::path::Path::new(&p)); }
     let sig: Vec<String> = v.iter().map(|e| e.0.path.clone()).collect(); if let Ok(mut o) = KNOWN.lock() { if *o == sig { return None; } *o = sig; }
-    Some(v.into_iter().map(|(mut e, src)| { if !e.path.ends_with(".bat") { e.pix = crate::dock::pixels(&src, 96).ok(); } e }).collect())
+    Some(v.into_iter().map(|(mut e, src)| { if !e.path.ends_with(".bat") { e.pix = crate::dock::pixels(&src, if crate::look::quick() { 64 } else { 96 }).ok(); } e }).collect())
 }
+// Reading the apps leaves some 40 MB of Windows' shell in whoever does it, so a helper of our own does it, hands the list over and ends.
+fn pack(v: &[Ent]) -> Vec<u8> { let mut o = vec![]; for e in v { for t in [&e.name, &e.path] { o.extend((t.len() as u32).to_le_bytes()); o.extend(t.as_bytes()); } o.push(e.minor as u8 | (e.fav as u8) << 1); o.extend(e.used.to_le_bytes()); let (n, p) = e.pix.as_ref().map(|p| (p.0, &p.1[..])).unwrap_or((0, &[])); o.extend(n.to_le_bytes()); o.extend(p); } o }
+fn unpack(mut b: &[u8]) -> Vec<Ent> {
+    fn take<'a>(b: &mut &'a [u8], n: usize) -> Option<&'a [u8]> { let a = b.get(..n)?; *b = &b[n..]; Some(a) }
+    fn number(b: &mut &[u8]) -> Option<u32> { Some(u32::from_le_bytes(take(b, 4)?.try_into().ok()?)) }
+    fn text(b: &mut &[u8]) -> Option<String> { let n = number(b)? as usize; Some(String::from_utf8_lossy(take(b, n)?).into_owned()) }
+    let mut v = vec![];
+    while !b.is_empty() { let Some(e) = (|| { let (name, path) = (text(&mut b)?, text(&mut b)?); let flags = take(&mut b, 1)?[0]; let used = number(&mut b)?; let n = number(&mut b)?; if n > 256 { return None; } let p = take(&mut b, (n * n * 4) as usize)?; Some(Ent { low: name.to_lowercase(), name, path, minor: flags & 1 != 0, fav: flags & 2 != 0, used, pix: (n > 0).then(|| (n, p.to_vec())), img: None, hot: 0.0 }) })() else { break }; v.push(e); }
+    v
+}
+/// --apps: the helper.
+pub fn list_apps() { use std::io::Write; unsafe { let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED); if let Some(v) = scan() { let _ = std::io::stdout().write_all(&pack(&v)); } } }
+fn scan_apart() -> Option<Vec<Ent>> {
+    use std::os::windows::process::CommandExt; let o = std::env::current_exe().and_then(|e| std::process::Command::new(e).arg("--apps").creation_flags(0x0800_0000).output()); let v = o.map(|o| unpack(&o.stdout)).unwrap_or_default(); if v.is_empty() { return unsafe { scan() }; }
+    let sig: Vec<String> = v.iter().map(|e| e.path.clone()).collect(); if let Ok(mut k) = KNOWN.lock() { if *k == sig { return None; } *k = sig; } Some(v)
+}
+#[test] fn app_list_round_trip() { let e = Ent { name: "Ștefan".into(), low: "ștefan".into(), path: "shell:x".into(), minor: false, fav: true, used: 7, pix: Some((1, vec![1, 2, 3, 4])), img: None, hot: 0.0 }; let b = pack(&[e]); let v = unpack(&b); assert!(v.len() == 1 && v[0].name == "Ștefan" && v[0].low == "ștefan" && v[0].fav && !v[0].minor && v[0].used == 7 && v[0].pix == Some((1, vec![1, 2, 3, 4]))); assert!(unpack(&b[..b.len() - 1]).is_empty()); }
 /// Reads the installed apps in the background, so the menu never waits for the disk.
-fn load(h: isize) { if BUSY.swap(true, Relaxed) { return; } std::thread::spawn(move || unsafe { let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED); let _ = SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL); if let Some(v) = scan() { if let Ok(mut n) = NEW.lock() { *n = Some(v); } } BUSY.store(false, Relaxed); let _ = PostMessageW(HWND(h as _), LOADED, WPARAM(0), LPARAM(0)); }); }
+fn load(h: isize) { if BUSY.swap(true, Relaxed) { return; } std::thread::spawn(move || unsafe { let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED); let _ = SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL); if let Some(v) = scan_apart() { if let Ok(mut n) = NEW.lock() { *n = Some(v); } } BUSY.store(false, Relaxed); let _ = PostMessageW(HWND(h as _), LOADED, WPARAM(0), LPARAM(0)); }); }
 
 impl G { pub unsafe fn new(h: HWND, (w, hh): (u32, u32), s: f32) -> Result<G> {
-    let (mut dev, mut ctx) = (None, None); D3D11CreateDevice(None, crate::hard::driver(), None, D3D11_CREATE_DEVICE_SINGLETHREADED | D3D11_CREATE_DEVICE_BGRA_SUPPORT, None, D3D11_SDK_VERSION, Some(&mut dev), None, Some(&mut ctx)).or_else(|_| D3D11CreateDevice(None, D3D_DRIVER_TYPE_WARP, None, D3D11_CREATE_DEVICE_SINGLETHREADED | D3D11_CREATE_DEVICE_BGRA_SUPPORT, None, D3D11_SDK_VERSION, Some(&mut dev), None, Some(&mut ctx)))?; let (dev, ctx): (ID3D11Device, ID3D11DeviceContext) = (dev.unwrap(), ctx.unwrap());
+    let (mut dev, mut ctx) = (None, None); D3D11CreateDevice(None, crate::hard::driver(), None, D3D11_CREATE_DEVICE_SINGLETHREADED | D3D11_CREATE_DEVICE_BGRA_SUPPORT | crate::hard::lean(), None, D3D11_SDK_VERSION, Some(&mut dev), None, Some(&mut ctx)).or_else(|_| D3D11CreateDevice(None, D3D_DRIVER_TYPE_WARP, None, D3D11_CREATE_DEVICE_SINGLETHREADED | D3D11_CREATE_DEVICE_BGRA_SUPPORT | crate::hard::lean(), None, D3D11_SDK_VERSION, Some(&mut dev), None, Some(&mut ctx)))?; let (dev, ctx): (ID3D11Device, ID3D11DeviceContext) = (dev.unwrap(), ctx.unwrap());
     let gi: IDXGIDevice = dev.cast()?; let fa: IDXGIFactory2 = gi.GetAdapter()?.GetParent()?;
     let sc: IDXGISwapChain = fa.CreateSwapChainForComposition(&dev, &DXGI_SWAP_CHAIN_DESC1 { Width: w, Height: hh, Format: DXGI_FORMAT_B8G8R8A8_UNORM, SampleDesc: DXGI_SAMPLE_DESC { Count: 1, Quality: 0 }, BufferUsage: DXGI_USAGE_RENDER_TARGET_OUTPUT, BufferCount: 2, Scaling: DXGI_SCALING_STRETCH, SwapEffect: DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL, AlphaMode: DXGI_ALPHA_MODE_PREMULTIPLIED, ..Default::default() }, None)?.cast()?;
     let dc: IDCompositionDevice = DCompositionCreateDevice(&gi)?; let tg = dc.CreateTargetForHwnd(h, true)?; let vi = dc.CreateVisual()?; let fx = dc.CreateEffectGroup()?; vi.SetContent(&sc)?; vi.SetEffect(&fx)?; tg.SetRoot(&vi)?; dc.Commit()?;
@@ -63,6 +80,8 @@ impl G { pub unsafe fn new(h: HWND, (w, hh): (u32, u32), s: f32) -> Result<G> {
     unsafe fn round(&self, r: D2D_RECT_F, q: f32, b: &ID2D1SolidColorBrush) { self.rt.FillRoundedRectangle(&D2D1_ROUNDED_RECT { rect: r, radiusX: q, radiusY: q }, b); }
     unsafe fn text(&self, s: &str, f: &IDWriteTextFormat, r: D2D_RECT_F, a: f32) { let u: Vec<u16> = s.encode_utf16().collect(); self.rt.DrawText(&u, f, &r, self.w(a), D2D1_DRAW_TEXT_OPTIONS_CLIP, DWRITE_MEASURING_MODE_NATURAL); }
 }
+/// The simple look gives the driver's spare memory back with the picture.
+impl Drop for G { fn drop(&mut self) { crate::hard::trim(&self.ctx); } }
 /// Names of the same program in both languages, and the short ones people type.
 const ALIAS: &[&[&str]] = &[
     &["command prompt", "prompt de comanda", "linie de comanda", "cmd", "cd", "command"], &["terminal", "wt", "windows terminal"], &["windows powershell", "ps", "pwsh"], &["task manager", "manager de activitati", "gestionar de activitati", "taskmgr"],
@@ -84,6 +103,8 @@ impl St {
         f[1].SetWordWrapping(DWRITE_WORD_WRAPPING_WRAP)?; f[1].SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_NEAR)?;
         Ok(St { h, s, g: None, f, list: vec![], q: String::new(), sel: 0, over: None, press: None, hits: vec![], scroll: 0.0, goal: 0.0, max: 0.0, k: 0.0, v: 0.0, open: false, ask: None, last: std::time::Instant::now(), dirty: true, moving: false, prev: 0 })
     }
+    /// Simple look: a minute after closing, the picture and the list of apps are let go; the next opening reads them again.
+    fn forget(&mut self) { if self.open { return; } self.g = None; self.list = Vec::new(); self.hits = Vec::new(); if let Ok(mut k) = KNOWN.lock() { *k = Vec::new(); } if let Ok(mut n) = NEW.lock() { *n = None; } }
     fn found(&self) -> Vec<usize> { let q = plain(self.q.trim()); let mut v: Vec<(i32, usize)> = self.list.iter().enumerate().filter_map(|(i, e)| { let low = plain(&e.low); let word = low.split([' ', '-', '.']).any(|w| w.starts_with(&q)); let short: String = low.split(' ').filter_map(|w| w.chars().next()).collect(); let (exact, begins) = nick(e, &q); let s = if exact { -20 } else if low.starts_with(&q) { 0 } else if begins { 8 } else if word { 10 } else if short.starts_with(&q) && q.len() > 1 { 15 } else if low.contains(&q) { 20 } else { return None }; Some((s + e.minor as i32 * 5 - (e.used.min(9) as i32) - e.fav as i32 * 3, i)) }).collect(); v.sort_by_key(|x| x.0); v.into_iter().map(|x| x.1).take(7).collect() }
     /// The choices in the order the arrow keys walk through them.
     fn order(&self) -> Vec<A> { if self.q.trim().is_empty() { let (p, r) = self.groups(); p.into_iter().chain(r).map(A::App).collect() } else { self.found().into_iter().map(A::App).chain([A::Find]).collect() } }
@@ -116,9 +137,9 @@ impl St {
     }
     /// Moves the panel on its spring; the graphics card does the scaling and fading, nothing is painted again for it.
     unsafe fn step(&mut self) -> bool {
-        let dt = self.last.elapsed().as_secs_f32().min(0.05); self.last = std::time::Instant::now(); let to = self.open as u8 as f32; let (st, da) = if self.open { (420.0, 33.0) } else { (900.0, 60.0) }; for _ in 0..8 { let q = dt / 8.0; self.v += ((to - self.k) * st - self.v * da) * q; self.k += self.v * q; } if (self.k - to).abs() < 0.002 && self.v.abs() < 0.02 { self.k = to; self.v = 0.0; }
-        if !self.open && self.k < 0.02 { self.k = 0.0; self.v = 0.0; let _ = ShowWindow(self.h, SW_HIDE); return false; }
-        if (self.dirty || self.moving) && self.draw(dt).is_err() { self.g = None; self.open = false; let _ = ShowWindow(self.h, SW_HIDE); return false; }
+        let dt = self.last.elapsed().as_secs_f32().min(0.05); self.last = std::time::Instant::now(); let to = self.open as u8 as f32; let (st, da) = if self.open { (420.0, 33.0) } else { (900.0, 60.0) }; if crate::look::quick() { self.k = to; self.v = 0.0; } for _ in 0..if crate::look::quick() { 0 } else { 8 } { let q = dt / 8.0; self.v += ((to - self.k) * st - self.v * da) * q; self.k += self.v * q; } if (self.k - to).abs() < 0.002 && self.v.abs() < 0.02 { self.k = to; self.v = 0.0; }
+        if !self.open && self.k < 0.02 { self.k = 0.0; self.v = 0.0; let _ = ShowWindow(self.h, SW_HIDE); if crate::look::quick() { SetTimer(self.h, 12, 60_000, None); } return false; }
+        if (self.dirty || self.moving) && self.draw(if crate::look::quick() { 1.0 } else { dt }).is_err() { self.g = None; self.open = false; let _ = ShowWindow(self.h, SW_HIDE); return false; }
         if let Some(g) = &self.g { let z = 0.90 + 0.10 * self.k; let (cx, by) = ((W / 2.0 + M) * self.s, (H + M) * self.s); let _ = g.fx.SetOpacity2((self.k * 1.25).clamp(0.0, 1.0)); let _ = g.vi.SetTransform2(&Matrix3x2 { M11: z, M12: 0.0, M21: 0.0, M22: z, M31: cx - z * cx, M32: by - z * by + (1.0 - self.k) * 40.0 * self.s }); let _ = g.dc.Commit(); }
         self.k != to || self.moving || self.dirty
     }
@@ -177,7 +198,7 @@ unsafe extern "system" fn proc(h: HWND, m: u32, w: WPARAM, l: LPARAM) -> LRESULT
         BACK => { if GetForegroundWindow() == h { let _ = SetForegroundWindow(HWND(w.0 as _)); } }
         LOADED => { if let Some(v) = NEW.lock().ok().and_then(|mut n| n.take()) { with(|s| { let same = s.list.len() == v.len() && s.list.iter().zip(&v).all(|(a, b)| a.path == b.path); if !same { s.list = v; s.hits.clear(); s.over = None; s.press = None; s.dirty = true; } }); } }
         FRONT => { redirect(h); look(); SetTimer(h, 8, 120, None); SetTimer(h, 9, 3000, None); }
-        WM_TIMER => { if w.0 != 11 { let _ = KillTimer(h, w.0); } match w.0 { 8 => { redirect(h); look(); } 10 => chase(h), _ => look() } }
+        WM_TIMER => { if w.0 != 11 { let _ = KillTimer(h, w.0); } match w.0 { 12 => { with(|s| s.forget()); } 8 => { redirect(h); look(); } 10 => chase(h), _ => look() } }
         WM_ACTIVATE => { if (w.0 & 0xffff) == 0 { with(|s| { s.open = false; s.last = std::time::Instant::now(); }); } }
         WM_CHAR => { with(|s| { let c = char::from_u32(w.0 as u32).unwrap_or('\0'); if c == '\u{8}' { s.q.pop(); } else if c == '\u{7f}' { s.q.clear(); } else if !c.is_control() && s.q.chars().count() < 60 && !(c == ' ' && s.q.is_empty()) { s.q.push(c); } else { return; } s.sel = 0; s.goal = 0.0; s.scroll = 0.0; s.ask = None; s.over = None; s.dirty = true; }); }
         WM_KEYDOWN => { with(|s| { let grid = s.q.trim().is_empty(); match VIRTUAL_KEY(w.0 as u16) { VK_ESCAPE => { if s.q.is_empty() { s.back(); } else { s.q.clear(); s.sel = 0; s.dirty = true; } } VK_RETURN => { if let Some(a) = s.order().get(s.sel).copied() { s.act(a); } } VK_DOWN => s.go(if grid { COLS as isize } else { 1 }), VK_UP => s.go(if grid { -(COLS as isize) } else { -1 }), VK_RIGHT if grid => s.go(1), VK_LEFT if grid => s.go(-1), _ => {} } }); }
@@ -196,9 +217,11 @@ pub fn shown() -> bool { unsafe { IsWindowVisible(HWND(WIN.load(Relaxed) as _)).
 pub fn set(on: bool) { ON.store(on, Relaxed); unsafe { let _ = PostMessageW(HWND(WIN.load(Relaxed) as _), FRONT, WPARAM(0), LPARAM(0)); } }
 /// Own thread, so a busy mixer never delays the keyboard.
 pub fn spawn(on: bool) { ON.store(on, Relaxed); TESTED.store(std::env::var("DANI_KEYTEST").is_ok(), Relaxed); std::thread::spawn(|| unsafe {
-    let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED); let _ = SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST); let Ok(h) = window() else { return }; WIN.store(h.0 as isize, Relaxed); load(h.0 as isize); listen(); SetTimer(h, 11, 20_000, None); while LISTEN.load(Relaxed) == 0 { std::thread::sleep(std::time::Duration::from_millis(5)); } std::thread::sleep(std::time::Duration::from_millis(30));
+    let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED); let _ = SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST); let Ok(h) = window() else { return }; WIN.store(h.0 as isize, Relaxed); if !crate::look::quick() { load(h.0 as isize); } listen(); SetTimer(h, 11, 20_000, None); while LISTEN.load(Relaxed) == 0 { std::thread::sleep(std::time::Duration::from_millis(5)); } std::thread::sleep(std::time::Duration::from_millis(30));
     let _e = SetWinEventHook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND, None, Some(front), 0, 0, WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS); look(); let mut m = MSG::default(); let mut run = false;
     loop { if !run { if !GetMessageW(&mut m, None, 0, 0).as_bool() { return; } let _ = TranslateMessage(&m); DispatchMessageW(&m); } while PeekMessageW(&mut m, None, 0, 0, PM_REMOVE).as_bool() { if m.message == WM_QUIT { return; } let _ = TranslateMessage(&m); DispatchMessageW(&m); } let vis = IsWindowVisible(h).as_bool(); run = vis && with(|s| if s.open || s.k > 0.0 { s.step() } else { false }).unwrap_or(false); if run { let _ = DwmFlush(); } }
 }); }
+/// For --calm-memory: the menu as it waits, then opened once (never shown) and let go again.
+pub fn hold(log: &mut String) -> Result<()> { unsafe { window()?; let v = scan_apart().unwrap_or_default(); with(|s| -> Result<()> { s.list = v; s.draw(0.0)?; *log += &format!("start menu open: {}\n", crate::hard::memory()); s.forget(); Ok(()) }).unwrap_or(Ok(()))?; *log += &format!("start menu let go: {}\n", crate::hard::memory()); Ok(()) } }
 /// --start NAME [text]: draws the menu without ever showing a window and saves the picture.
 pub fn test(out: &str, q: &str) -> Result<()> { unsafe { let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED); let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2); window()?; let t = std::time::Instant::now(); let v = scan().unwrap_or_default(); let a = t.elapsed().as_millis(); with(|s| -> Result<()> { let names: Vec<String> = v.iter().map(|e| format!("{}{} | {}", if e.fav { "* " } else if e.minor { "- " } else { "" }, e.name, e.path)).collect(); s.list = v; s.q = q.into(); s.ask = std::env::var("DANI_ASK").ok().and_then(|a| a.parse().ok()); s.draw(0.0)?; if let Some((_, a)) = s.hits.first() { if q.is_empty() { s.over = Some(*a); } } let t = std::time::Instant::now(); for _ in 0..20 { s.draw(0.05)?; } let ms = t.elapsed().as_secs_f32() * 50.0; let g = s.g.as_ref().unwrap(); crate::wall::grab(&g.ctx, &g.sc, &format!("{out}.bmp"))?; let _ = std::fs::write(format!("{out}.txt"), format!("scan {a} ms, draw {ms:.2} ms, {} entries\n{}", s.list.len(), names.join("\n"))); Ok(()) }).unwrap_or(Ok(()))?; let old = S.with(|s| s.take()); drop(old); Ok(()) } }
