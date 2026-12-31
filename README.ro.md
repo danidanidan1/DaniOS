@@ -26,7 +26,7 @@ mică pentru toate, în română și engleză ([docs/launcher.md](docs/launcher.
 
 ![Aplicația DaniOS: profiluri, browser și fiecare setare cu butonul ei](docs/images/launcher-optimize-ro.png)
 
- Documentația din `docs` este în engleză.
+Documentația din `docs` este în engleză.
 
 ## Ce promitem
 
