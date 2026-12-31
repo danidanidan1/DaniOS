@@ -4,6 +4,8 @@
 #   drivers.ps1 -Install     installs the offered drivers (administrator)
 # Exit code: 0 ok, 1 something failed, 3 not an administrator
 param([switch]$Install)
+# only modules that need an administrator to change: a normal program can write in the user's own module folder
+$env:PSModulePath = "$PSHOME\Modules;" + [Environment]::GetFolderPath('ProgramFiles') + '\WindowsPowerShell\Modules'
 Set-StrictMode -Version 2
 $ErrorActionPreference = 'Stop'
 

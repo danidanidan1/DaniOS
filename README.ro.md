@@ -63,11 +63,15 @@ normal și să poată da înapoi.
 
 Nu afirmăm nimic până nu măsurăm, cu [optimizer/measure.ps1](optimizer/measure.ps1).
 
-| Windows 11 curat, în mașină virtuală | Înainte | După Safe | După Gaming | După Lean |
-| --- | --- | --- | --- | --- |
-| Memorie folosită după pornire | de măsurat | de măsurat | de măsurat | de măsurat |
-| Procese pornite | de măsurat | de măsurat | de măsurat | de măsurat |
-| Spațiu ocupat pe discul de sistem | de măsurat | de măsurat | de măsurat | de măsurat |
+| Windows 11 curat (build 26200) în mașină virtuală, 6 GB RAM, 8 procesoare | Înainte | După Lean | După Gaming Light |
+| --- | --- | --- | --- |
+| Memorie folosită, la 4 minute după pornire | 2,26 GB | 2,06 GB | **1,95 GB** |
+| Procese pornite | 120 | 114 | **83** |
+| Timp de pornire | 59 s | 47 s | **35 s** |
+| Procesor folosit în repaus | 5 % | 6 % | 5 % |
+
+Fiecare cifră e media a două reporniri, fără internet și fără desktopul nostru. Două reporniri diferă cu până la
+0,1 GB. Procesorul nu e mai liber decât înainte, iar Windows folosește mai multă memorie pe un PC care are mai multă.
 
 Nu te aștepta la mai multe FPS doar din ajustări.
 
@@ -89,7 +93,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
 Toate ajustările: [optimizer/TWEAKS.md](optimizer/TWEAKS.md) (în engleză). Profiluri: **Safe** (reclame, sugestii, date trimise), **Gaming** (Safe plus câteva setări pentru
-jocuri), **Lean** (scoate și unele aplicații și funcții). Detalii:
+jocuri), **Lean** (scoate și unele aplicații și funcții), **Gaming Light** (`-Profile Lite`: pentru PC-uri slabe, tot ce e mai sus plus mai puțin în fundal). Detalii:
 [docs/optimizer.md](docs/optimizer.md).
 
 Programele **nu sunt semnate digital**, așa că SmartScreen te poate avertiza. Nu opri
@@ -109,7 +113,7 @@ powershell -ExecutionPolicy Bypass -File .\uninstall.ps1
 Dacă te grăbești: rulează `back-to-normal\Back to normal Windows.bat`.
 
 **Ce nu poate fi adus complet înapoi:**
-- **Aplicațiile scoase** (profilul Lean). Anularea încearcă să le înregistreze din nou; dacă nu
+- **Aplicațiile scoase** (profilurile Lean și Gaming Light). Anularea încearcă să le înregistreze din nou; dacă nu
   reușește, le instalezi din Microsoft Store. Datele ținute doar în acea aplicație se pot pierde.
 - **Aplicațiile lăsate pe dinafară din ISO-ul tău.** Nu au fost instalate niciodată; le iei din
   Store.

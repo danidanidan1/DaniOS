@@ -5,6 +5,8 @@ param(
     [string]$Profile = 'Safe',
     [switch]$WhatIf
 )
+# only modules that need an administrator to change: a normal program can write in the user's own module folder
+$env:PSModulePath = "$PSHOME\Modules;" + [Environment]::GetFolderPath('ProgramFiles') + '\WindowsPowerShell\Modules'
 $ErrorActionPreference = 'Continue'
 if (@('Safe', 'Gaming', 'Lean', 'Lite') -notcontains $Profile) { $Profile = 'Safe' }
 $setup = $PSScriptRoot

@@ -6,6 +6,8 @@
 # another browser is really there. Nothing is forced. WebView2 always stays: other apps need it.
 # Exit code: 0 ok, 1 something failed, 2 bad arguments, 3 not an administrator, 4 Windows does not allow removing Edge
 param([string]$Install = '', [switch]$RemoveEdge)
+# only modules that need an administrator to change: a normal program can write in the user's own module folder
+$env:PSModulePath = "$PSHOME\Modules;" + [Environment]::GetFolderPath('ProgramFiles') + '\WindowsPowerShell\Modules'
 Set-StrictMode -Version 2
 $ErrorActionPreference = 'Stop'
 

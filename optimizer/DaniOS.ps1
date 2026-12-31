@@ -10,6 +10,8 @@
 # -TweakDir and -StateDir point the script at other folders (used by the tests).
 # Arguments are read by hand so that every bad argument gives exit code 2.
 
+# only modules that need an administrator to change: a normal program can write in the user's own module folder
+$env:PSModulePath = "$PSHOME\Modules;" + [Environment]::GetFolderPath('ProgramFiles') + '\WindowsPowerShell\Modules'
 Set-StrictMode -Version 2
 $ErrorActionPreference = 'Stop'
 Remove-TypeData -TypeName System.Array -ErrorAction SilentlyContinue

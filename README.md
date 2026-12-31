@@ -59,11 +59,15 @@ DaniOS is for people who want to stay close to normal Windows and be able to go 
 
 Nothing is claimed until it is measured, with [optimizer/measure.ps1](optimizer/measure.ps1).
 
-| Clean Windows 11 in a virtual machine | Before | After Safe | After Gaming | After Lean |
-| --- | --- | --- | --- | --- |
-| Memory in use after start | to be measured | to be measured | to be measured | to be measured |
-| Running processes | to be measured | to be measured | to be measured | to be measured |
-| System drive used | to be measured | to be measured | to be measured | to be measured |
+| Clean Windows 11 (build 26200) in a virtual machine, 6 GB RAM, 8 processors | Before | After Lean | After Gaming Light |
+| --- | --- | --- | --- |
+| Memory in use, 4 minutes after start | 2.26 GB | 2.06 GB | **1.95 GB** |
+| Running processes | 120 | 114 | **83** |
+| Time to start | 59 s | 47 s | **35 s** |
+| Processor use while idle | 5 % | 6 % | 5 % |
+
+Each number is the mean of two restarts, without internet and without our desktop. Two restarts differ by up to
+0.1 GB. The processor use did not get better, and Windows uses more memory on a PC that has more of it.
 
 Do not expect more FPS from tweaks alone.
 
@@ -85,7 +89,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
 All tweaks: [optimizer/TWEAKS.md](optimizer/TWEAKS.md). Profiles: **Safe** (ads, suggestions, data collection), **Gaming** (Safe plus a few game
-settings), **Lean** (also removes some apps and features). Details: [docs/optimizer.md](docs/optimizer.md).
+settings), **Lean** (also removes some apps and features), **Gaming Light** (`-Profile Lite`: for weak PCs, everything above plus less in the background). Details: [docs/optimizer.md](docs/optimizer.md).
 
 The programs are **not code signed**, so Windows SmartScreen may warn you. Do not switch
 SmartScreen off; check the SHA-256, or build from source (below).
@@ -104,7 +108,7 @@ powershell -ExecutionPolicy Bypass -File .\uninstall.ps1
 In a hurry: run `back-to-normal\Back to normal Windows.bat`.
 
 **What undo cannot fully bring back:**
-- **Removed apps** (Lean profile). Undo tries to register them again; if that fails, you install
+- **Removed apps** (Lean and Gaming Light profiles). Undo tries to register them again; if that fails, you install
   them from the Microsoft Store. Data kept only inside such an app can be lost.
 - **Apps left out of your own ISO.** They were never installed; get them from the Store.
 - **Temporary files** that Storage Sense deletes after you turn it on.
